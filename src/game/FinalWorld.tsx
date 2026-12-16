@@ -283,7 +283,7 @@ function buildCastle() {
 
   // north wall, side walls, south wall (thick curtain walls with a parapet cap)
   const wall = (cx: number, cz: number, w: number, d: number, h: number, alongX: boolean) => {
-    sbox(stone, rand, w, h, d, [cx, h / 2, cz], STONE, 0.12)
+    sbox(stone, rand, alongX ? w : d, h, alongX ? d : w, [cx, h / 2, cz], STONE, 0.12)
     sbox(stone, rand, alongX ? w + 0.2 : d + 0.5, 0.36, alongX ? d + 0.5 : w + 0.2, [cx, h + 0.18, cz], '#fbeccb', 0.08)
   }
   wall(0, ZN - T / 2, 2 * X + 2 * T, T, HN, true)
