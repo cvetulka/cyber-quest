@@ -4,6 +4,8 @@ import { BannerPole, Houses } from '../game/structures'
 import { FenceItems, GateWall } from '../game/stageKit'
 import { PrivacyStation } from '../game/PrivacyStation'
 import { PhDecor } from '../game/phProps'
+import ScammerNpc from '../game/ScammerNpc'
+import GamerNpc from '../game/GamerNpc'
 import type { DecorItem } from '../data/phDecor'
 import type { PrivacyStationDef } from '../data/stationDef'
 
@@ -45,6 +47,8 @@ export default function KitPreview() {
       <FenceItems items={[{ x: 4, z: -4 }, { x: 6, z: -4 }]} />
       <PrivacyStation def={SAMPLE_STATION} onInteract={() => console.info('[kit] station', SAMPLE_STATION.name)} />
       <PhDecor items={DECOR_ROW} />
+      <ScammerNpc pos={{ x: 4, z: 2 }} lookAt={{ x: 0, z: 8 }} />
+      <GamerNpc pos={{ x: -4, z: 2 }} lookAt={{ x: 0, z: 8 }} />
     </>
   )
 }

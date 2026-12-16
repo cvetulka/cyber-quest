@@ -7,6 +7,9 @@ import { MaterialsProvider } from './game/materials'
 import { AdaptiveQuality, Lighting, PostFx, ShaderWarmup } from './game/SceneKit'
 import { LoadingFlag, useLoading } from './state/loading'
 import { useUI } from './state/ui'
+import Hud from './ui/Hud'
+import StartScreen from './ui/StartScreen'
+import LoadingOverlay, { SceneMounted } from './ui/LoadingOverlay'
 
 // start fetching the first scene's code right away (in parallel with the vendor chunks and textures)
 void SCENE_DEFS[useUI.getState().scene].load()
@@ -19,11 +22,6 @@ export default function App() {
   useEffect(() => {
     if (ready) preloadAfter(scene)
   }, [ready, scene])
-  // safety: never leave the loading state un-started if no Suspense fallback ever appeared
-  useEffect(() => {
-    const t = setTimeout(() => useLoading.setState({ started: true }), 10_000)
-    return () => clearTimeout(t)
-  }, [])
   const Scene = SCENES[scene]
   return (
     <div className="fixed inset-0">
@@ -39,13 +37,19 @@ export default function App() {
             <Lighting />
             <Suspense fallback={<LoadingFlag />}>
               <Scene key={`${scene}:${sceneNonce}`} />
+              <SceneMounted key={`${scene}:${sceneNonce}`} />
               <ShaderWarmup key={`${scene}:${sceneNonce}`} />
             </Suspense>
             <PostFx />
           </MaterialsProvider>
         </Suspense>
       </Canvas>
-      {/* later plans add Hud, StartScreen, LoadingOverlay here and `useEffect(() => initAudio(), [])` above */}
+      <Hud />
+      <StartScreen />
+      {/* host for the hero-picker canvas: above the StartScreen (60), below the loading overlay (90) */}
+      <div id="hero-canvas-host" className="pointer-events-none fixed inset-0 z-[70]" />
+      <LoadingOverlay />
+      {/* the Audio plan adds `useEffect(() => initAudio(), [])` above */}
     </div>
   )
 }
