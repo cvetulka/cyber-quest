@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { AnswerButton, Dots, MissionFailed, MissionHeader, RobotTip, TimerPill, shuffleIdx, useCountdown, useKeys, type MissionProps } from './shared'
-import { BADGE_NEUTRAL, LETTERS, choiceColor, choiceState, enterOnButton } from './choice'
+import { BADGE_NEUTRAL, LETTERS, choiceColor, choiceState, enterOnButton, focusNoScroll } from './choice'
 import { useG } from '../../state/profile'
 
 interface Q {
@@ -154,7 +154,7 @@ function Question({ q, order, index, results, onAnswer, onExpire, onNext }: Ques
       <RobotTip>{answered ? q.why : BEFORE}</RobotTip>
       {answered && (
         <div className="mx-actions">
-          <button type="button" className="mx-btn" onClick={onNext} autoFocus>
+          <button type="button" className="mx-btn" onClick={onNext} ref={focusNoScroll}>
             {last ? 'Готово!' : 'Следващо ➜'}
           </button>
         </div>

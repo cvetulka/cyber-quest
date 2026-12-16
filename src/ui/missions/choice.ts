@@ -35,3 +35,8 @@ export function useFocusOnChange(ref: RefObject<HTMLElement | null>, key: unknow
     ref.current?.focus({ preventScroll: true })
   }, [ref, key])
 }
+
+/** Ref callback: focus an element as it mounts, without scrolling (unlike `autoFocus`). */
+export function focusNoScroll(el: HTMLElement | null): void {
+  el?.focus({ preventScroll: true })
+}

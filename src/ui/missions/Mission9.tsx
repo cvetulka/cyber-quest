@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { AnswerButton, MissionHeader, RobotTip, useKeys, type AnsState, type MissionProps } from './shared'
-import { choiceColor, enterOnButton } from './choice'
+import { choiceColor, enterOnButton, focusNoScroll } from './choice'
 import { useG } from '../../state/profile'
 import './mission9.css'
 
@@ -345,7 +345,7 @@ export default function Mission9({ onFinish }: MissionProps) {
             </div>
             {safeChoice && (
               <div className="mx-actions">
-                <button type="button" className="mx-btn" onClick={finish} autoFocus>
+                <button type="button" className="mx-btn" onClick={finish} ref={focusNoScroll}>
                   Готово!
                 </button>
               </div>

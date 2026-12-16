@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { play } from '../../audio/sfx'
 import { useG } from '../../state/profile'
 import { AnswerButton, Dots, MissionHeader, RobotTip, shuffleIdx, useKeys, type MissionProps } from './shared'
-import { BADGE_NEUTRAL, LETTERS, choiceColor, choiceState, enterOnButton } from './choice'
+import { BADGE_NEUTRAL, LETTERS, choiceColor, choiceState, enterOnButton, focusNoScroll } from './choice'
 import './mission10.css'
 
 type Kind = 'good' | 'half' | 'bad'
@@ -215,7 +215,7 @@ export default function Mission10({ onFinish }: MissionProps) {
                 <div className="mx-parent-title">🙋 Помоли родител да потвърди</div>
                 <div className="mx-parent-sub">Настройките за защита се променят заедно с възрастен.</div>
                 <div className="mx-parent-btns">
-                  <button type="button" className="mx-btn" autoFocus onClick={confirmParent}>
+                  <button type="button" className="mx-btn" ref={focusNoScroll} onClick={confirmParent}>
                     👨‍👩‍👧 Родителят потвърждава
                   </button>
                   <button type="button" className="mx-btn mx-btn-small" onClick={() => setAsk(false)}>
@@ -254,7 +254,7 @@ export default function Mission10({ onFinish }: MissionProps) {
                 ●●●●●●●●●●
               </div>
               {!loggedIn && (
-                <button type="button" className="mx-btn" onClick={() => setLoggedIn(true)} autoFocus>
+                <button type="button" className="mx-btn" onClick={() => setLoggedIn(true)} ref={focusNoScroll}>
                   Вход
                 </button>
               )}

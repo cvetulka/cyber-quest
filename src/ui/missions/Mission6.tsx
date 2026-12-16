@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Gamer from './Gamer'
 import { AnswerButton, Dots, MissionHeader, RobotTip, shuffleIdx, useKeys, type AnsState, type MissionProps } from './shared'
-import { enterOnButton } from './choice'
+import { enterOnButton, focusNoScroll } from './choice'
 import { useG } from '../../state/profile'
 import './mission6.css'
 
@@ -185,7 +185,7 @@ export default function Mission6({ onFinish }: MissionProps) {
           </div>
           <RobotTip>{turn!.tip}</RobotTip>
           <div className="mx-actions">
-            <button type="button" className="mx-btn" onClick={next} autoFocus>
+            <button type="button" className="mx-btn" onClick={next} ref={focusNoScroll}>
               Напред ➜
             </button>
           </div>

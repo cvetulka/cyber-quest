@@ -4,6 +4,7 @@ import { useProgress } from '../../state/progress'
 import { useG } from '../../state/profile'
 import { play } from '../../audio/sfx'
 import { SHOWCASE } from '../../showcase/boot'
+import { focusNoScroll } from './choice'
 
 export const icon = (n: string) => `/assets/icons/${n}.png`
 
@@ -232,7 +233,7 @@ export function MissionFailed({ lesson, tip, onRetry }: { lesson: ReactNode; tip
         <RobotTip>{tip}</RobotTip>
       </div>
       <div className="mx-actions" style={{ justifyContent: 'center' }}>
-        <button type="button" className="mx-btn" onClick={onRetry} autoFocus>
+        <button type="button" className="mx-btn" onClick={onRetry} ref={focusNoScroll}>
           Опитай пак
         </button>
         <button type="button" className="mx-btn mx-btn-small" onClick={closeMission}>
@@ -307,7 +308,7 @@ export function ResultScreen({ result, onCertificate }: { result: MissionResult;
         <div className="mx-celebrate-sub">{sub}</div>
         {result.stage === 6 && onCertificate ? (
           <div style={{ display: 'flex', gap: '0.8em', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button type="button" className="mx-btn mx-btn-gold" onClick={onCertificate} autoFocus>
+            <button type="button" className="mx-btn mx-btn-gold" onClick={onCertificate} ref={focusNoScroll}>
               Към сертификата
             </button>
             <button type="button" className="mx-btn mx-btn-small" onClick={next}>
@@ -315,7 +316,7 @@ export function ResultScreen({ result, onCertificate }: { result: MissionResult;
             </button>
           </div>
         ) : (
-          <button type="button" className="mx-btn mx-btn-gold" onClick={next} autoFocus>
+          <button type="button" className="mx-btn mx-btn-gold" onClick={next} ref={focusNoScroll}>
             Продължи
           </button>
         )}
@@ -356,7 +357,7 @@ export function ResultScreen({ result, onCertificate }: { result: MissionResult;
         </div>
       )}
       <div style={{ display: 'flex', gap: '0.8em', justifyContent: 'center', flexWrap: 'wrap' }}>
-        <button type="button" className="mx-btn" onClick={next} autoFocus>
+        <button type="button" className="mx-btn" onClick={next} ref={focusNoScroll}>
           Продължи
         </button>
         {onCertificate && stage6Done && (

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnswerButton, Confetti, MissionHeader, RobotTip, shuffleIdx, useKeys, type MissionProps } from './shared'
-import { BADGE_NEUTRAL, LETTERS, choiceColor, choiceState, enterOnButton } from './choice'
+import { BADGE_NEUTRAL, LETTERS, choiceColor, choiceState, enterOnButton, focusNoScroll, useFocusOnChange } from './choice'
 import Glitch from './Glitch'
 import { useG } from '../../state/profile'
 import { play } from '../../audio/sfx'
@@ -119,6 +119,7 @@ export default function Mission19({ onFinish }: MissionProps) {
   const [victory, setVictory] = useState(false)
   const [turn, setTurn] = useState(0)
   const missed = useRef<number[]>([])
+  const nextRef = useRef<HTMLButtonElement>(null)
   const timers = useRef<number[]>([])
   useEffect(() => {
     const list = timers.current
@@ -127,6 +128,7 @@ export default function Mission19({ onFinish }: MissionProps) {
 
   const attack = attacks[queue[0]]
   const answered = picked !== null
+  useFocusOnChange(nextRef, answered)
   const correctPos = order.indexOf(0)
   const ok = picked === correctPos
   const finalBlow = answered && ok && hp === 0
@@ -205,7 +207,7 @@ export default function Mission19({ onFinish }: MissionProps) {
         <HpBar hp={0} extra="mx-m19-hp-win" />
         <RobotTip>Победихме! Глич вече е наш приятел. Помни всичко, на което се научи, и помагай и на другите.</RobotTip>
         <div className="mx-actions" style={{ justifyContent: 'center' }}>
-          <button type="button" className="mx-btn mx-btn-gold" onClick={finish} autoFocus>
+          <button type="button" className="mx-btn mx-btn-gold" onClick={finish} ref={focusNoScroll}>
             Към наградите
           </button>
         </div>
@@ -223,7 +225,7 @@ export default function Mission19({ onFinish }: MissionProps) {
           <div className={`mx-m19-glitchwrap ${fx === 'hit' ? 'mx-m19-hit' : ''}`}>
             <Glitch mood="mean" hit={fx === 'hit'} heal={fx === 'heal'} />
           </div>
-          <div key={`${turn}-${picked}`} style={SPEECH}>
+          <div key={`${turn}-${picked}`} style={{ ...SPEECH, minHeight: '4.2em', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {speech}
           </div>
         </div>
@@ -269,7 +271,7 @@ export default function Mission19({ onFinish }: MissionProps) {
       <RobotTip>{answered ? attack.why : gg('Помисли какво би направил кибер герой!', 'Помисли какво би направила кибер героиня!')}</RobotTip>
       {answered && (
         <div className="mx-actions">
-          <button type="button" className="mx-btn" onClick={next} autoFocus>
+          <button type="button" ref={nextRef} className="mx-btn" onClick={next}>
             {finalBlow ? 'Победа! ➜' : 'Следваща атака ➜'}
           </button>
         </div>

@@ -4,7 +4,7 @@
   inset: 0;
   z-index: 20;
   display: grid;
-  place-items: center;
+  place-items: start center;
   padding: 2vh 3vw;
   background: radial-gradient(ellipse at center, rgba(8, 18, 48, 0.55), rgba(4, 10, 30, 0.8));
   backdrop-filter: blur(2px);
@@ -18,7 +18,9 @@
   font-size: clamp(11px, min(1.1vw, 1.8vh), 18px);
   width: min(900px, 94vw);
   max-height: 94vh;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
   position: relative;
   border-radius: 1.6em;
   padding: 1.1em 1.5em 1.4em;
@@ -34,6 +36,7 @@
 @keyframes mx-pop { from { opacity: 0; transform: translateY(1.2em) scale(0.9); } to { opacity: 1; transform: none; } }
 @keyframes mx-slide { from { opacity: 0; transform: translateX(1.2em); } to { opacity: 1; transform: none; } }
 @keyframes mx-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-0.35em); } 40% { transform: translateX(0.35em); } 60% { transform: translateX(-0.25em); } 80% { transform: translateX(0.25em); } }
+@keyframes mx-ans-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
 @keyframes mx-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 @keyframes mx-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.25em); } }
 @keyframes mx-spin-in { from { opacity: 0; transform: scale(0.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
@@ -93,7 +96,7 @@
   background: rgba(0, 0, 0, 0.35); border: 0.12em solid rgba(255, 255, 255, 0.35); font-size: 1.1em; font-weight: 900;
 }
 .mx-ans-dim { opacity: 0.4; filter: saturate(0.6); }
-.mx-ans-correct { outline: 0.22em solid #fff; box-shadow: 0 0 1.4em rgba(120, 255, 140, 0.95), 0 0.25em 0.6em rgba(0, 0, 0, 0.4); animation: mx-pulse 0.5s ease 2; }
+.mx-ans-correct { outline: 0.22em solid #fff; box-shadow: 0 0 1.4em rgba(120, 255, 140, 0.95), 0 0.25em 0.6em rgba(0, 0, 0, 0.4); animation: mx-ans-pulse 0.5s ease 2; }
 .mx-ans-wrong { animation: mx-shake 0.4s ease; outline: 0.22em dashed rgba(255, 255, 255, 0.8); }
 .mx-keyhint { margin-left: auto; font-size: 0.7em; opacity: 0.8; }
 
