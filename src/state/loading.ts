@@ -1,0 +1,26 @@
+import { useEffect } from 'react'
+import { create } from 'zustand'
+
+/**
+ * Loading-overlay state. `pending` counts mounted <LoadingFlag/> Suspense fallbacks (a lazy scene chunk, textures,
+ * HDRI or GLB models are still loading); `started` becomes true once the first fallback appeared, so the overlay
+ * covers the page from the first React render until the very first scene is ready.
+ */
+interface LoadingState {
+  pending: number
+  started: boolean
+}
+
+export const useLoading = create<LoadingState>()(() => ({ pending: 0, started: false }))
+
+export const loadingStart = () => useLoading.setState((s) => ({ pending: s.pending + 1, started: true }))
+export const loadingEnd = () => useLoading.setState((s) => ({ pending: Math.max(0, s.pending - 1) }))
+
+/** Rendered as a Suspense fallback: counts as pending while mounted. */
+export function LoadingFlag() {
+  useEffect(() => {
+    loadingStart()
+    return loadingEnd
+  }, [])
+  return null
+}
