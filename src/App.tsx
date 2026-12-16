@@ -38,9 +38,9 @@ export default function App() {
           <MaterialsProvider>
             <Lighting />
             <Suspense fallback={<LoadingFlag />}>
-              <Scene key={`${scene}:${sceneNonce}`} />
-              <SceneMounted key={`${scene}:${sceneNonce}`} />
-              <ShaderWarmup key={`${scene}:${sceneNonce}`} />
+              <Scene key={`scene:${scene}:${sceneNonce}`} />
+              <SceneMounted key={`mounted:${scene}:${sceneNonce}`} />
+              <ShaderWarmup key={`warm:${scene}:${sceneNonce}`} />
             </Suspense>
             <PostFx />
           </MaterialsProvider>

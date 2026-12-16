@@ -1,6 +1,6 @@
 // Must stay the FIRST import: in showcase mode it swaps localStorage for an in-memory demo profile before any store
 // module (imported via ./App) reads it. ESM imports are hoisted, so this cannot be a check in the module body.
-import './showcase/boot'
+import { SHOWCASE, SHOWCASE_PARAMS } from './showcase/boot'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/nunito/latin-700.css'
@@ -19,3 +19,4 @@ createRoot(document.getElementById('root')!).render(
 )
 
 if (import.meta.env.DEV) void import('./dev/shortcuts').then((m) => m.installDevShortcuts())
+if (SHOWCASE) void import('./showcase/autopilot').then((m) => m.startShowcase(SHOWCASE_PARAMS))
