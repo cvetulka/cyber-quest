@@ -5,7 +5,18 @@ import type { MissionProps } from './shared'
 export type MissionLoader = () => Promise<{ default: ComponentType<MissionProps> }>
 
 /** Stage plans add `N: () => import('./MissionN'),` lines. */
-export const missionLoaders: Partial<Record<MissionId, MissionLoader>> = {}
+export const missionLoaders: Partial<Record<MissionId, MissionLoader>> = {
+  1: () => import('./Mission1'),
+  2: () => import('./Mission2'),
+  3: () => import('./Mission3'),
+  4: () => import('./Mission4'),
+  5: () => import('./Mission5'),
+  6: () => import('./Mission6'),
+  7: () => import('./Mission7'),
+  8: () => import('./Mission8'),
+  9: () => import('./Mission9'),
+  10: () => import('./Mission10'),
+}
 
 type CertificateProps = { onClose: () => void }
 

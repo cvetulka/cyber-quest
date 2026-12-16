@@ -8,18 +8,21 @@ const IDLE_FRAMES = 60
 /**
  * Makes everything under `ref` (floating mission signs) draw on top of world geometry like a label:
  * depthTest/depthWrite off and a high renderOrder, ordered by local z so the panel stays behind its text.
+ * Pass `rearmKey` when the subtree swaps materials (it rescans whenever the key changes).
  * Troika text materials are created lazily, so it keeps scanning until 60 frames in a row find nothing new.
  */
-export function useOnTop(ref: RefObject<THREE.Object3D | null>) {
+export function useOnTop(ref: RefObject<THREE.Object3D | null>, rearmKey?: unknown) {
   const patched = useRef(new WeakSet<THREE.Material>())
   const seenMeshes = useRef(new WeakSet<THREE.Object3D>())
   const idle = useRef(0)
   const lastRoot = useRef<THREE.Object3D | null>(null)
+  const lastKey = useRef(rearmKey)
   useFrame(() => {
     const root = ref.current
     if (!root) return
-    if (root !== lastRoot.current) {
+    if (root !== lastRoot.current || rearmKey !== lastKey.current) {
       lastRoot.current = root
+      lastKey.current = rearmKey
       idle.current = 0
     }
     if (idle.current >= IDLE_FRAMES) return
