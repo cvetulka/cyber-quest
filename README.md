@@ -104,6 +104,10 @@ Optimized assets are committed, so these scripts are only needed to regenerate t
 - Device pixel ratio is capped (`dpr` 1–1.75)
 - Render quality adapts to the device
 
+## Promo
+
+- [docs/promo/](docs/promo/) — promo video, subtitles and presentation
+
 ## Docs
 
 - [docs/spec/](docs/spec/)
