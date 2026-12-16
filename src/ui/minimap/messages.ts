@@ -13,11 +13,12 @@ import {
 } from '../../data/messagesLayout'
 import { isStageCleared } from '../../data/stages'
 import { fillDisc, fillRect, markRect, stationDot, type MinimapDrawer } from './kit'
+import { useDemo } from '../../state/demo'
 
 export const messagesDrawer: MinimapDrawer = {
   view: { cx: 0, cz: -1.4, r: 24 },
   staticKey: (p, ui) =>
-    [4, 5, 6].map((id) => (p.missions[id] ? 1 : 0)).join('') + (isStageCleared(2, p.stagesCompleted) ? 'c' : 'o') + ui.scrollsFound.join('.'),
+    [4, 5, 6].map((id) => (p.missions[id] ? 1 : 0)).join('') + (isStageCleared(2, p.stagesCompleted) ? 'c' : 'o') + ui.scrollsFound.join('.') + (useDemo.getState().demoUnlock ? 'd' : ''),
   draw(c) {
     const { g } = c
     fillRect(c, -FENCE_X, FENCE_Z0, FENCE_X, FENCE_Z1, '#7cc15f', '#a58a66', 2)

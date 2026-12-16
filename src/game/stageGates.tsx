@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { isStageCleared, type Stage } from '../data/stages'
+import { useDemo } from '../state/demo'
 import { useProgress } from '../state/progress'
 import { goToScene, showToast, type SceneId } from '../state/ui'
 import { useInteractable } from './interaction'
@@ -24,7 +25,8 @@ export interface ExitPortalProps {
 /** Exit portal of a stage scene: teleports to `target` once `clearStage` is cleared, otherwise shakes and toasts. */
 export function StageExitPortal(p: ExitPortalProps) {
   const stagesCompleted = useProgress((s) => s.stagesCompleted)
-  const unlocked = isStageCleared(p.clearStage, stagesCompleted)
+  const demo = useDemo((s) => s.demoUnlock)
+  const unlocked = isStageCleared(p.clearStage, stagesCompleted, demo || undefined)
   const stage = useMemo(() => exitPortalStage(p.next, unlocked), [p.next, unlocked])
 
   useInteractable({

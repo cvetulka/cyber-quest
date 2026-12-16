@@ -11,10 +11,11 @@ import {
 } from '../../data/finalLayout'
 import { isStageCleared } from '../../data/stages'
 import { fillDisc, fillRect, markRect, stationDot, type MinimapDrawer } from './kit'
+import { useDemo } from '../../state/demo'
 
 export const finalDrawer: MinimapDrawer = {
   view: { cx: 0, cz: 0, r: 25 },
-  staticKey: (p) => [17, 18, 19].map((id) => (p.missions[id] ? 1 : 0)).join('') + (isStageCleared(6, p.stagesCompleted) ? 'c' : 'o'),
+  staticKey: (p) => [17, 18, 19].map((id) => (p.missions[id] ? 1 : 0)).join('') + (isStageCleared(6, p.stagesCompleted) ? 'c' : 'o') + (useDemo.getState().demoUnlock ? 'd' : ''),
   draw(c) {
     const { g } = c
     const w = COURT_F.x

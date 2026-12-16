@@ -31,6 +31,7 @@ import Robot from '../game/Robot'
 import { GateWall, UnlockBurst } from '../game/stageKit'
 import { LobbyGate } from '../game/stageExits'
 import { Ground } from '../game/structures'
+import { useDemo } from '../state/demo'
 import { useProfile } from '../state/profile'
 import { useProgress } from '../state/progress'
 import { goToScene, openMission } from '../state/ui'
@@ -72,7 +73,8 @@ function VictoryInteractable() {
 }
 
 function VictoryPortal() {
-  const done = useProgress((s) => isStageCleared(6, s.stagesCompleted))
+  const demo = useDemo((s) => s.demoUnlock)
+  const done = useProgress((s) => isStageCleared(6, s.stagesCompleted, demo || undefined))
 
   return (
     <group position={[VICTORY_PORTAL.x, 0, VICTORY_PORTAL.z]} rotation-y={VICTORY_PORTAL.rotY}>

@@ -1,4 +1,5 @@
 import { SHOWCASE } from '../showcase/boot'
+import { useDemo } from '../state/demo'
 import type { SceneId } from '../state/ui'
 
 export type StageSymbol = 'shield' | 'padlock' | 'star' | 'arrow'
@@ -23,13 +24,16 @@ export const STAGES: Stage[] = [
   { id: 6, name: 'Финално предизвикателство', color: '#ffc83d', symbol: 'star', locked: true, built: true },
 ]
 
-/** Stage 1 is always open; stage N opens when stage N-1 is completed. Everything is open in showcase mode. */
-export function isStageUnlocked(id: number, stagesCompleted: number[], open: boolean = SHOWCASE) {
+/** Everything reads as open in showcase mode or while the demo switch is on (saved progress is never changed). */
+export const isOpenAll = () => SHOWCASE || useDemo.getState().demoUnlock
+
+/** Stage 1 is always open; stage N opens when stage N-1 is completed. Everything is open in showcase or demo mode. */
+export function isStageUnlocked(id: number, stagesCompleted: number[], open: boolean = isOpenAll()) {
   return open || id === 1 || stagesCompleted.includes(id - 1)
 }
 
-/** The stage's exit / next portal is open: the stage is completed (or showcase mode opens everything). */
-export function isStageCleared(stage: number, stagesCompleted: number[], open: boolean = SHOWCASE) {
+/** The stage's exit / next portal is open: the stage is completed (or showcase / demo mode opens everything). */
+export function isStageCleared(stage: number, stagesCompleted: number[], open: boolean = isOpenAll()) {
   return open || stagesCompleted.includes(stage)
 }
 

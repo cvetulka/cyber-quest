@@ -141,8 +141,8 @@ const SHAKE_SECONDS = 0.6
 export const LOBBY_GATE_STAGE: Stage = { id: 0, name: 'Обратно към лобито', color: '#35d0c0', symbol: 'arrow', locked: false, built: true }
 
 /** The stage with its live lock state and symbol derived from progress (01 §5.3). */
-export function liveStage(stage: Stage, stagesCompleted: number[]): Stage {
-  const unlocked = isStageUnlocked(stage.id, stagesCompleted)
+export function liveStage(stage: Stage, stagesCompleted: number[], open?: boolean): Stage {
+  const unlocked = isStageUnlocked(stage.id, stagesCompleted, open)
   let symbol = stage.symbol
   if (stage.id === 6) symbol = unlocked ? 'star' : 'padlock'
   else if (unlocked && symbol === 'padlock') symbol = 'shield'

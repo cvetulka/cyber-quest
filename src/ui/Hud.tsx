@@ -14,6 +14,8 @@ import { closeModal, openModal, SCROLL_COUNT, showToast, useUI } from '../state/
 import { missionsOfStage, useProgress, XP_PER_LEVEL } from '../state/progress'
 import { isStageUnlocked, STAGES } from '../data/stages'
 import { SCENE_DEFS } from '../scenes/registry'
+import { useDemo } from '../state/demo'
+import { SHOWCASE } from '../showcase/boot'
 
 function XpPanel() {
   const narrow = useNarrow()
@@ -46,7 +48,8 @@ function TitleBanner() {
   const completed = useProgress((s) => s.stagesCompleted)
   const compact = useCompact()
   const narrow = useNarrow()
-  const unlocked = useMemo(() => STAGES.filter((s) => isStageUnlocked(s.id, completed)).length, [completed])
+  const demo = useDemo((s) => s.demoUnlock)
+  const unlocked = useMemo(() => STAGES.filter((s) => isStageUnlocked(s.id, completed, SHOWCASE || demo)).length, [completed, demo])
   const lobby = scene === 'lobby'
   const { title, sub } = SCENE_TITLES[scene]
   const ribbon = lobby && completed.includes(6) ? g(...GAME_COMPLETE_SUB) : sub
@@ -193,10 +196,34 @@ const BOTTOM_ITEMS = [
   { src: 'world_map', label: 'Карта' },
 ]
 
+function DemoToggle() {
+  const demo = useDemo((s) => s.demoUnlock)
+  const toggle = useDemo((s) => s.toggleDemoUnlock)
+  const compact = useCompact()
+  const label = 'Демо: всички нива'
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-pressed={demo}
+      onClick={() => {
+        toggle()
+        showToast(demo ? 'Демо режим е изключен' : 'Демо режим: всички нива са отключени')
+      }}
+      className={`stage-btn hud-btn pointer-events-auto flex flex-col items-center justify-center gap-[0.1em] min-h-[44px] min-w-[44px] ${compact ? 'h-[4.8em] w-[4.8em]' : 'h-[6em] w-[6.2em]'} ${demo ? 'outline outline-[0.2em] outline-[#ffd75a] shadow-[0_0_0.9em_rgba(255,215,90,0.7)]' : 'opacity-80'}`}
+    >
+      <span className="text-[2em] leading-none" aria-hidden>🔓</span>
+      {!compact && <span className="hud-text text-[0.9em] font-extrabold">Демо {demo ? 'вкл.' : 'изкл.'}</span>}
+    </button>
+  )
+}
+
 function BottomButtons() {
   const compact = useCompact()
   return (
     <div className="flex gap-[0.8em]">
+      {!SHOWCASE && <DemoToggle />}
       {BOTTOM_ITEMS.map((it) => (
         <button
           key={it.src}

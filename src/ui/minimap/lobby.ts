@@ -1,10 +1,11 @@
 import { PLAZA_RADIUS, PORTAL_ANGLES, PORTAL_RADIUS, TERRACE_RADIUS, arcPoint } from '../../data/layout'
 import { STAGES, isStageUnlocked } from '../../data/stages'
 import { fillDisc, type MinimapDrawer } from './kit'
+import { useDemo } from '../../state/demo'
 
 export const lobbyDrawer: MinimapDrawer = {
   view: { cx: 0, cz: 0, r: 21 },
-  staticKey: (p) => p.stagesCompleted.join(','),
+  staticKey: (p) => p.stagesCompleted.join(',') + (useDemo.getState().demoUnlock ? 'd' : ''),
   draw(c) {
     const { g, k } = c
     // terrace band
