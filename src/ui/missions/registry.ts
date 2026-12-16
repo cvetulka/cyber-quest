@@ -16,12 +16,20 @@ export const missionLoaders: Partial<Record<MissionId, MissionLoader>> = {
   8: () => import('./Mission8'),
   9: () => import('./Mission9'),
   10: () => import('./Mission10'),
+  11: () => import('./Mission11'),
+  12: () => import('./Mission12'),
+  13: () => import('./Mission13'),
+  14: () => import('./Mission14'),
+  15: () => import('./Mission15'),
+  16: () => import('./Mission16'),
+  17: () => import('./Mission17'),
+  18: () => import('./Mission18'),
+  19: () => import('./Mission19'),
 }
 
 type CertificateProps = { onClose: () => void }
 
-/** The Stages 4–6 plan sets this to `() => import('./Certificate')`. */
-export const certificateLoader: (() => Promise<{ default: ComponentType<CertificateProps> }>) | null = null
+export const certificateLoader: (() => Promise<{ default: ComponentType<CertificateProps> }>) | null = () => import('./Certificate')
 
 const bodies = new Map<MissionId, LazyExoticComponent<ComponentType<MissionProps>>>()
 
