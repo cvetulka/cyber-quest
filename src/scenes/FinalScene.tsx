@@ -6,11 +6,13 @@ import {
   FINAL_STATIONS,
   FLOWER_SPOTS_F,
   GATE17,
+  FIREWORKS_F,
   GLITCH_POS,
   LOBBY_GATE_F,
   ROBOT_POS_F,
   TREES_F,
   VICTORY_PORTAL,
+  finalMissionLock,
   finalWorld,
   robotLinesF,
 } from '../data/finalLayout'
@@ -21,6 +23,7 @@ import CameraController from '../game/CameraController'
 import { createCameraRig } from '../game/cameraRig'
 import { CastleGate, HedgeMaze } from '../game/FinalStations'
 import { CourtFloor, CourtWalls, Fires, FlowerPots, FloorEmblem, GoldBanners, WallEmblem } from '../game/FinalWorld'
+import Fireworks from '../game/Fireworks'
 import GlitchNpc from '../game/GlitchNpc'
 import { InteractionSystem, useInteractable } from '../game/interaction'
 import { PhBench, PhDecor, PhPlanters, usePhPreload } from '../game/phProps'
@@ -36,11 +39,17 @@ import { useDemo } from '../state/demo'
 import { useFinale } from '../state/finale'
 import { useProfile } from '../state/profile'
 import { useProgress } from '../state/progress'
-import { goToScene, openMission } from '../state/ui'
+import { goToScene, openMission, showToast, type MissionId } from '../state/ui'
 
 const TREES: TreeItem[] = TREES_F.map(([x, z, s, kind]) => ({ x, z, s, kind }))
 const VICTORY_STAGE: Stage = { id: 6, name: 'Победа! Към лобито', color: '#ffc83d', symbol: 'star', locked: false, built: true }
 const ROBOT_LOOK = { x: 0, z: -6 }
+
+function openFinal(id: MissionId) {
+  const lock = finalMissionLock(id, useProgress.getState().missions)
+  if (lock) showToast(lock)
+  else openMission(id)
+}
 
 function ExtraInteractables() {
   useInteractable({
@@ -49,7 +58,7 @@ function ExtraInteractables() {
     z: GLITCH_POS.z,
     radius: 4.6,
     label: 'Мисия 3: Битката с Глич',
-    onInteract: () => openMission(19),
+    onInteract: () => openFinal(19),
   })
   useInteractable({
     id: 'castle-gate',
@@ -57,7 +66,7 @@ function ExtraInteractables() {
     z: GATE17.z,
     radius: 3.0,
     label: 'Мисия 1: Портата с паролата',
-    onInteract: () => openMission(17),
+    onInteract: () => openFinal(17),
   })
   return null
 }
@@ -77,8 +86,9 @@ function VictoryInteractable() {
 function VictoryPortal() {
   const demo = useDemo((s) => s.demoUnlock)
   const realDone = useProgress((s) => s.stagesCompleted.includes(6))
-  const playing = useFinale((s) => s.defeatPlaying)
-  const ended = realDone && !playing
+  const defeatPlaying = useFinale((s) => s.defeatPlaying)
+  const celebrating = useFinale((s) => s.celebrating)
+  const ended = realDone && !defeatPlaying && !celebrating
   const open = demo || SHOWCASE || ended
 
   return (
@@ -99,11 +109,19 @@ function RobotF() {
   const d17 = useProgress((s) => s.missions[17] === true)
   const d18 = useProgress((s) => s.missions[18] === true)
   const d19 = useProgress((s) => s.missions[19] === true)
-  const playing = useFinale((s) => s.defeatPlaying)
+  const stageDone = useProgress((s) => s.stagesCompleted.includes(6))
+  const defeatPlaying = useFinale((s) => s.defeatPlaying)
+  const celebrating = useFinale((s) => s.celebrating)
   const girl = useProfile((s) => s.gender === 'girl')
-  const d19End = d19 && !playing
-  const lines = useMemo(() => robotLinesF({ 17: d17, 18: d18, 19: d19End }, girl), [d17, d18, d19End, girl])
+  const phase = stageDone ? (defeatPlaying || celebrating ? 'ending' : 'won') : 'play'
+  const lines = useMemo(() => robotLinesF({ 17: d17, 18: d18, 19: d19 }, girl, phase), [d17, d18, d19, girl, phase])
   return <Robot pos={ROBOT_POS_F} idleLook={ROBOT_LOOK} lines={lines} />
+}
+
+function FinalFireworks() {
+  const realDone = useProgress((s) => s.stagesCompleted.includes(6))
+  const defeatPlaying = useFinale((s) => s.defeatPlaying)
+  return realDone && !defeatPlaying ? <Fireworks center={FIREWORKS_F} spread={16} /> : null
 }
 
 export default function FinalScene() {
@@ -133,12 +151,13 @@ export default function FinalScene() {
 
       <GlitchNpc />
       {FINAL_STATIONS.map((d) => (
-        <PrivacyStation key={d.id} def={d} onInteract={() => openMission(d.id)} />
+        <PrivacyStation key={d.id} def={d} onInteract={() => openFinal(d.id)} />
       ))}
       <ExtraInteractables />
 
       <RobotF />
       <VictoryPortal />
+      <FinalFireworks />
       <LobbyGate x={LOBBY_GATE_F.x} z={LOBBY_GATE_F.z} rotY={LOBBY_GATE_F.rotY} talkZ={LOBBY_GATE_F.talkZ} />
 
       <InteractionSystem />

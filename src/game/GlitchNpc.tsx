@@ -15,8 +15,9 @@ import GlitchBurst from './GlitchBurst'
 
 /**
  * "Глич": a cute-mischievous floating pixel creature (a ball of purple / magenta / cyan cubes) with cartoon eyes and a grin.
- * It flickers ("glitches") while hovering. When mission 19 is completed for the first time and the panel closes, it shakes,
- * bursts into glowing pixel shards and is gone (GlitchNpc = controller, GlitchBody = the creature).
+ * It flickers ("glitches") while hovering. When stage 6 completes and the panel closes, it shakes,
+ * bursts into glowing pixel shards and is gone; if mission 19 is done earlier it stays "beaten" (dizzy, dim) until then
+ * (GlitchNpc = controller, GlitchBody = the creature).
  */
 
 const WILD = ['#8a3ffc', '#ff3dcb', '#2fe6ff', '#5a22c8'].map((c) => new THREE.Color(c))
@@ -120,7 +121,7 @@ class GroupMats {
   }
 }
 
-function GlitchBody({ shake }: { shake: MutableRefObject<number> }) {
+function GlitchBody({ shake, beaten }: { shake: MutableRefObject<number>; beaten: boolean }) {
   const body = useRef<THREE.Group>(null)
   const m0 = useRef<THREE.InstancedMesh>(null)
   const m1 = useRef<THREE.InstancedMesh>(null)
@@ -169,7 +170,7 @@ function GlitchBody({ shake }: { shake: MutableRefObject<number> }) {
       s.glitchEnd = t + 0.12 + Math.random() * 0.14
       s.nextGlitch = t + 2.0 + Math.random() * 3.2
     }
-    const glitching = k > 0 || t < s.glitchEnd
+    const glitching = k > 0 || (!beaten && t < s.glitchEnd)
     s.tick += dt
     const ticked = s.tick > 0.09 - 0.06 * k
     if (ticked) s.tick = 0
@@ -180,8 +181,8 @@ function GlitchBody({ shake }: { shake: MutableRefObject<number> }) {
       const dyaw = shortestAngle(s.yaw, target)
       s.yaw += dyaw * (1 - Math.exp(-2.2 * dt))
       b.rotation.y = s.yaw
-      const hover = Math.sin(t * 1.8) * 0.17 + (ticked ? (Math.random() - 0.5) * (0.06 + 0.3 * k) : 0)
-      b.position.y = GLITCH_POS.y + hover
+      const hover = Math.sin(t * 1.8) * (beaten ? 0.06 : 0.17) + (ticked ? (Math.random() - 0.5) * (0.06 + 0.3 * k) : 0)
+      b.position.y = GLITCH_POS.y + hover - (beaten ? 0.5 : 0)
       b.position.x = glitching ? (Math.random() - 0.5) * (0.3 + 0.3 * k) : 0
       b.rotation.z = Math.sin(t * 1.3) * 0.04 + k * Math.sin(t * 55) * 0.08
       const pulse = 1 + 0.25 * k * Math.sin(t * 40)
@@ -195,7 +196,7 @@ function GlitchBody({ shake }: { shake: MutableRefObject<number> }) {
         s.blinkEnd = t + 0.14
         s.nextBlink = t + 2.4 + Math.random() * 3
       }
-      const blink = t < s.blinkEnd ? 0.12 : 1
+      const blink = t < s.blinkEnd ? 0.12 : beaten ? 0.45 : 1
       const eL = eyeL.current
       const eR = eyeR.current
       if (eL) eL.scale.y = THREE.MathUtils.lerp(eL.scale.y, blink, 0.6)
@@ -237,16 +238,16 @@ function GlitchBody({ shake }: { shake: MutableRefObject<number> }) {
       const m = mats[i]
       m.color.copy(WILD[i])
       m.emissive.copy(m.color).lerp(WHITE, flash * 0.7)
-      m.emissiveIntensity = (i === 2 ? 1.25 : 0.55) + flash * 1.4 + 2.5 * k
+      m.emissiveIntensity = ((i === 2 ? 1.25 : 0.55) + flash * 1.4 + 2.5 * k) * (beaten ? 0.4 : 1)
     }
 
     const bl = browL.current
     if (bl) {
-      bl.rotation.z = -0.38
+      bl.rotation.z = beaten ? 0.25 : -0.38
       bl.position.y = 0.66
     }
     const br = browR.current
-    if (br) br.rotation.z = 0.18 + Math.sin(t * 2.6) * 0.04
+    if (br) br.rotation.z = beaten ? -0.25 : 0.18 + Math.sin(t * 2.6) * 0.04
     for (let i = 0; i < GRIN_N; i++) {
       const m = grin.current[i]
       if (!m) continue
@@ -259,11 +260,11 @@ function GlitchBody({ shake }: { shake: MutableRefObject<number> }) {
       m.rotation.set(-Math.atan2(y, Math.hypot(x, z)), Math.atan2(x, z), 0)
     }
     floorM.color.copy(GLOW_W).multiplyScalar(1.4 + 1.2 * k)
-    floorM.opacity = Math.min(1, 0.42 + Math.sin(t * 2) * 0.05 + 0.4 * k)
+    floorM.opacity = beaten ? 0.2 : Math.min(1, 0.42 + Math.sin(t * 2) * 0.05 + 0.4 * k)
 
     const o = orbit.current
     if (o) {
-      s.orbitAng += dt * (1 + 5 * k)
+      s.orbitAng += dt * (1 + 5 * k) * (beaten ? 0.3 : 1)
       if (ticked) s.orbitSnap = s.orbitAng
       if (!s.orbitReady) {
         s.orbitReady = true
@@ -365,39 +366,41 @@ function GlitchBody({ shake }: { shake: MutableRefObject<number> }) {
   )
 }
 
-type Phase = 'present' | 'pending' | 'shaking' | 'burst' | 'gone'
+type Phase = 'present' | 'beaten' | 'pending' | 'shaking' | 'burst' | 'gone'
 
 /**
- * Controller: Glitch is present until mission 19 is completed while this scene is mounted. Once the panel closes it shakes,
- * bursts into pixels and is gone. `defeatPlaying` (finale store) tells the ending to wait. Later visits start 'gone'.
+ * Controller: the defeat plays when stage 6 completes (while this scene is mounted) and the panel is closed: Glitch shakes,
+ * bursts into pixels and is gone. If mission 19 is done earlier, Glitch stays 'beaten' (dizzy and dim) until then.
+ * `defeatPlaying` (finale store) tells the ending to wait; the burst hands off to the celebration. Later visits start 'gone'.
  */
 export default function GlitchNpc() {
+  const stageDone = useProgress((s) => s.stagesCompleted.includes(6))
   const beaten = useProgress((s) => s.missions[19] === true)
-  const [phase, setPhase] = useState<Phase>(() => (beaten ? 'gone' : 'present'))
+  const [phase, setPhase] = useState<Phase>(() => (stageDone ? 'gone' : beaten ? 'beaten' : 'present'))
   const shake = useRef(0)
   const clock = useRef(0)
 
-  // Raise defeatPlaying inside the same zustand set() that completes mission 19, i.e. before React renders the ending.
+  // Raise defeatPlaying inside the same zustand set() that completes stage 6, i.e. before React renders the ending.
   useLayoutEffect(
     () =>
       useProgress.subscribe((s, prev) => {
-        if (s.missions[19] === true && prev.missions[19] !== true) useFinale.setState({ defeatPlaying: true })
+        if (s.stagesCompleted.includes(6) && !prev.stagesCompleted.includes(6)) useFinale.setState({ defeatPlaying: true })
       }),
     [],
   )
 
   useEffect(() => {
-    if (beaten) setPhase((p) => (p === 'present' ? 'pending' : p))
-    else setPhase('present')
-  }, [beaten])
+    if (stageDone) setPhase((p) => (p === 'present' || p === 'beaten' ? 'pending' : p))
+    else setPhase(beaten ? 'beaten' : 'present')
+  }, [stageDone, beaten])
 
   useEffect(() => {
     shake.current = 0
     clock.current = 0
-    useFinale.setState({ defeatPlaying: phase === 'pending' || phase === 'shaking' || phase === 'burst' })
+    if (phase === 'pending' || phase === 'shaking' || phase === 'burst') useFinale.setState({ defeatPlaying: true })
   }, [phase])
 
-  useEffect(() => () => useFinale.setState({ defeatPlaying: false }), [])
+  useEffect(() => () => useFinale.setState({ defeatPlaying: false, celebrating: false }), [])
 
   useFrame((_, rawDt) => {
     if (phase === 'pending') {
@@ -417,7 +420,17 @@ export default function GlitchNpc() {
   if (phase === 'gone') return null
   return (
     <group position={[GLITCH_POS.x, 0, GLITCH_POS.z]}>
-      {phase === 'burst' ? <GlitchBurst position={[0, GLITCH_POS.y, 0]} onDone={() => setPhase('gone')} /> : <GlitchBody shake={shake} />}
+      {phase === 'burst' ? (
+        <GlitchBurst
+          position={[0, GLITCH_POS.y, 0]}
+          onDone={() => {
+            useFinale.setState({ defeatPlaying: false, celebrating: true })
+            setPhase('gone')
+          }}
+        />
+      ) : (
+        <GlitchBody shake={shake} beaten={phase === 'beaten'} />
+      )}
     </group>
   )
 }

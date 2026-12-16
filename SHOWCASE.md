@@ -40,7 +40,7 @@ Seconds are measured run times at the default pace on a desktop GPU (Chrome, App
 | 3 | `phishing-mistake` | M5 with the fake mail opened by mistake: red "✖ Опа! Това беше измама. Не отваряй такива съобщения." and the robot's explanation | Holds the feedback about 3.6 s, closes and reopens M5 (fresh inbox, nothing scored) | 5 |
 | 4 | `mission-phishing` | M5 "Пощенската кутия" open, inbox visible | 6 mails: select, pick the correct answer, hold the feedback, advance | 24 |
 | 5 | `phishing-complete` | M5 "Браво!" result (3 stars, +100 XP, +25, +1 gem) | Result, stage-2 celebration, panel closes | 8 |
-| 6 | `portal-privacy` | Messages, panel closed, HUD shows level 5 | Holds on the HUD, walks into the exit portal, fade to Privacy | 11 |
+| 6 | `portal-privacy` | Messages, panel closed, HUD shows the stage badge «Ниво 2» and rank 5 | Holds on the HUD, walks into the exit portal, fade to Privacy | 11 |
 | 7 | `privacy` | Privacy scene at spawn | Walks to the chest, M7 opens | 4 |
 | 8 | `mission-privacy` | M7 "Кое е лично?" open, first card | 10 cards, correct pick and "Напред" each | 31 |
 | 9 | `privacy-complete` | M7 result | Result, stage-3 celebration, panel closes | 8 |
@@ -51,7 +51,7 @@ Seconds are measured run times at the default pace on a desktop GPU (Chrome, App
 | 14 | `scams-complete` | M12 result | Result, stage-4 celebration, panel closes, HUD hold, fade to the final scene | 15 |
 | 15 | `final` | Final scene at spawn | Walks to Glitch, M19 opens | 4 |
 | 16 | `mission-final` | M19 boss fight open, first attack | 6 attacks, "Победа! ➜", "Към наградите" | 19 |
-| 17 | `final-complete` | M19 result (level 6) | Stage-6 celebration, "Към сертификата", picks the nickname `СинДракон77` | 9 |
+| 17 | `final-complete` | M19 result (rank 6) | Glitch's 3D defeat, the victory overlay, «Вземи сертификата», picks the nickname `СинДракон77` | 9 |
 | 18 | `certificate` | Certificate with the nickname, 6 medals and the XP | Holds about 6 s, then status `done` | 6 |
 
 The M12 offers are shuffled, and other game code also draws from the seeded random numbers while frames run, so which
@@ -62,9 +62,9 @@ The whole tour lasts a little over 3 minutes (measured before the mistake beats:
 `done`; the two beats add about 18 s). All delays live in the `PACE` object in `src/showcase/dom.ts`; it is the
 only place to tune the length.
 
-The progress moment: the demo profile has every mission done except M5, M7, M12 and M19, starting at level 4. Each
-featured mission completes its stage, so the real result screen, the stage celebration and the HUD XP / coins / level
-change appear. Level 4 → 5 after M5, and → 6 after M19.
+The progress moment: the demo profile has every mission done except M5, M7, M12 and M19, starting at rank 4. Each
+featured mission completes its stage, so the real result screen, the stage celebration and the HUD XP / coins / rank
+change appear (the stage badge shows the world's stage, «Ниво N»). Rank 4 → 5 after M5, and → 6 after M19.
 
 ## Control API
 

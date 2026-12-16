@@ -42,7 +42,7 @@ Conventions used in this file
   - Stage 4: **"Завърши Света на измамите!"** / "Етап 5 е отключен!"
   - Stage 5: **"Завърши Света на безопасното сърфиране!"** / "Етап 6 е отключен!"
   - Stage 6: **"Победи Глич! Завърши всички светове! 🏆"** / `g('Ти си истински Кибер герой!','Ти си истинска Кибер героиня!')`, big confetti (130 pieces), buttons gold **"Към сертификата"** + small **"Продължи"**.
-- For mission 19 only, the normal result screen additionally shows a gold **"🏆 Сертификат"** button once stage 6 is completed (so replays can reach the certificate).
+- Mission 19 requires missions 17 and 18 first (`finalMissionLock`, 02b §4.2). Stage 6 has no in-panel celebration: after the finishing mission's panel closes, Glitch's 3D defeat plays, then the full-screen victory overlay (04 §8.6) whose `Вземи сертификата` button opens the certificate. For mission 19 only, a replay's normal result screen additionally shows a gold **"🏆 Сертификат"** button once stage 6 is completed (so replays can reach the certificate).
 - Progress rules (src/state/progress.ts): every first completion +100 XP, +25 coins, +1 gem if perfect; stage 4 = [11,12,13], stage 5 = [14,15,16], stage 6 = [17,18,19]; stage completion unlocks stage+1; `cyberquest.progress.v1` in localStorage.
 
 ### 0.4 Title numbering

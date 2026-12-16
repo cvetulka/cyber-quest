@@ -34,7 +34,19 @@ interface Slot {
 
 const pick = () => PALETTE[Math.floor(Math.random() * PALETTE.length)]
 
-export default function Fireworks() {
+const LOBBY_SKY = { x: 0, y: 24, z: -50 }
+
+export default function Fireworks({
+  center = LOBBY_SKY,
+  spread = 32,
+}: {
+  center?: { x: number; y: number; z: number }
+  spread?: number
+}) {
+  const cx = center.x
+  const cy = center.y
+  const cz = center.z
+  const k = spread / 32
   const mesh = useRef<THREE.InstancedMesh>(null)
   const geo = cached('fireworks:ico', () => new THREE.IcosahedronGeometry(1, 0))
   const dummy = useMemo(() => new THREE.Object3D(), [])
@@ -88,9 +100,9 @@ export default function Fireworks() {
         slot.active = true
         slot.t0 = t
         const left = Math.random() < 0.5 ? -1 : 1
-        slot.ox = (Math.random() * 0.9 + 0.1) * 32 * left
-        slot.oy = 24 + Math.random() * 15
-        slot.oz = -50 - Math.random() * 16
+        slot.ox = cx + (Math.random() * 0.9 + 0.1) * spread * left
+        slot.oy = cy + Math.random() * 15 * k
+        slot.oz = cz - Math.random() * 16 * k
         slot.sx = slot.ox + (Math.random() - 0.5) * 8
         slot.sz = slot.oz - 8
         slot.c1.copy(pick())

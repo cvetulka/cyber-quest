@@ -244,13 +244,13 @@ export function MissionFailed({ lesson, tip, onRetry }: { lesson: ReactNode; tip
   )
 }
 
+// Stage 6 has no in-panel celebration: the winner overlay plays after Glitch's defeat.
 const STAGE_CELEBRATION: Record<number, { title: string; sub: string }> = {
   1: { title: 'Завърши Академията на паролите!', sub: 'Етап 2 е отключен!' },
   2: { title: 'Завърши Света на съобщенията!', sub: 'Етап 3 е отключен!' },
   3: { title: 'Завърши Света на личните данни!', sub: 'Етап 4 е отключен!' },
   4: { title: 'Завърши Света на измамите!', sub: 'Етап 5 е отключен!' },
   5: { title: 'Завърши Света на безопасното сърфиране!', sub: 'Етап 6 е отключен!' },
-  6: { title: 'Победи Глич! Завърши всички светове! 🏆', sub: '' },
 }
 
 const ENTER_GRACE_MS = 300
@@ -262,17 +262,14 @@ export function ResultScreen({ result, onCertificate }: { result: MissionResult;
   const mountedAt = useRef(performance.now())
 
   const next = () => {
-    if (result.allDone && !celebrate) setCelebrate(true)
+    if (result.allDone && result.stage !== 6 && !celebrate) setCelebrate(true)
     else closeMission()
   }
 
   // Capture phase: swallow every Enter that must not act (held, modified, or inside the grace), so a focused
   // button cannot turn it into a click.
   const act = useRef<() => void>(() => {})
-  act.current = () => {
-    if (celebrate && onCertificate && result.stage === 6) onCertificate()
-    else next()
-  }
+  act.current = next
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if (e.code !== 'Enter' && e.code !== 'NumpadEnter') return
@@ -299,27 +296,15 @@ export function ResultScreen({ result, onCertificate }: { result: MissionResult;
 
   if (celebrate) {
     const c = STAGE_CELEBRATION[result.stage] ?? STAGE_CELEBRATION[1]
-    const sub = result.stage === 6 ? gg('Ти си истински Кибер герой!', 'Ти си истинска Кибер героиня!') : c.sub
     return (
       <div className="mx-result" style={{ padding: '1.5em 0 0.5em' }}>
-        <Confetti big={result.stage === 6} />
+        <Confetti />
         <img src={icon('trophy')} alt="" style={{ width: '6em', height: '6em', margin: '0 auto', animation: 'mx-bob 1.6s ease-in-out infinite' }} draggable={false} />
         <div className="mx-celebrate-title">{c.title}</div>
-        <div className="mx-celebrate-sub">{sub}</div>
-        {result.stage === 6 && onCertificate ? (
-          <div style={{ display: 'flex', gap: '0.8em', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button type="button" className="mx-btn mx-btn-gold" onClick={onCertificate} ref={focusNoScroll}>
-              Към сертификата
-            </button>
-            <button type="button" className="mx-btn mx-btn-small" onClick={next}>
-              Продължи
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="mx-btn mx-btn-gold" onClick={next} ref={focusNoScroll}>
-            Продължи
-          </button>
-        )}
+        <div className="mx-celebrate-sub">{c.sub}</div>
+        <button type="button" className="mx-btn mx-btn-gold" onClick={next} ref={focusNoScroll}>
+          Продължи
+        </button>
       </div>
     )
   }
@@ -360,7 +345,7 @@ export function ResultScreen({ result, onCertificate }: { result: MissionResult;
         <button type="button" className="mx-btn" onClick={next} ref={focusNoScroll}>
           Продължи
         </button>
-        {onCertificate && stage6Done && (
+        {onCertificate && stage6Done && !result.allDone && (
           <button type="button" className="mx-btn mx-btn-gold" onClick={onCertificate}>
             🏆 Сертификат
           </button>

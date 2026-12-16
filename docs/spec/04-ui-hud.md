@@ -154,9 +154,9 @@ Touch detection: `useInput(s => s.touchActive)` (`src/state/input.ts`, see 01 §
 ### 3.1 XP panel (avatar + level + XP bar)
 Layout: flex row. `<button aria-label="Смени героя" class="avatar-btn pointer-events-auto shrink-0 rounded-full">` containing `<Avatar/>` (section 8) → `openModal('hero')`.
 Right column (`-ml-[0.9em]` so it tucks under the avatar ring, `gap .35em`, `pt .2em`):
-1. Level pill: `.hud-pill .hud-text`, `self-start`, `ml .1em`, padding `py .15em, pl 1.9em, pr 1.3em`, `font-size 1.35em`, weight 900, line-height 1.3. Text: `Ниво {level}`.
-2. XP bar: `.hud-pill`, `h 1.9em, w 14.5em, pl 1.9em`, overflow hidden. Track = absolute `inset-y .25em, left 1.7em, right .3em`, radius full, bg `rgba(5,12,34,.6)`. Fill `.xp-fill` width `(xp % 300)/300*100%`. Label centered over the whole pill (`pl 1.2em`), 1em weight 900: `{xp % 300} / 300 XP`.
-Data: `level` (= `1 + floor(xp/300)`), `xp`; `XP_PER_LEVEL = 300` (`state/progress.ts`).
+1. Level pill: `.hud-pill .hud-text`, `self-start`, `ml .1em`, padding `py .15em, pl 1.9em, pr 1.3em`, `font-size 1.35em`, weight 900, line-height 1.3. Text: `Ниво {stage}`, where `stage` is the world stage of the current scene (`SCENE_DEFS[scene].stage`) or, in the lobby (no stage), `max(stagesUnlocked)`. The level pill tooltip/aria-label is `Ниво = светът, в който си`.
+2. XP bar: `.hud-pill`, `h 1.9em, w 14.5em, pl 1.9em`, overflow hidden. Track = absolute `inset-y .25em, left 1.7em, right .3em`, radius full, bg `rgba(5,12,34,.6)`. Fill `.xp-fill` width `(xp % 300)/300*100%`. Label centered over the whole pill (`pl 1.2em`), 1em weight 900: `Ранг {level} · {xp % 300} / 300 XP`.
+Data: `level` = the XP rank (= `1 + floor(xp/300)`; it is the rank, no longer the pill number), `xp`; `XP_PER_LEVEL = 300` (`state/progress.ts`).
 
 ### 3.2 Title banner (per scene) — exact strings
 Structure (column, centered):
@@ -374,7 +374,7 @@ Gender is read from `profile.gender === 'girl'`.
 - `Panel({id})` state: `result: MissionResult | null`, `cert: boolean`. Renders (in `div.mx-root role="dialog" aria-modal="true"`, inside `<Suspense fallback={<PanelFallback/>}>`): the lazy certificate screen if `cert`; else `ResultScreen` if `result`; else `MissionBodies[id]` with prop `onFinish(perfect)`.
 - `MissionBodies` (`src/ui/missions/registry.ts`) maps 1..19 → `React.lazy(() => import('./MissionN'))`; the certificate is `LazyCertificate`. Each body receives `MissionProps = { onFinish: (perfect: boolean) => void }`.
 - `onFinish(perfect)`: `stage = stageOfMission(id)`; `stageWasDone = stagesCompleted.includes(stage)`; `first = progress.completeMission(id, perfect)` (grants rewards only on the first completion — see rewards below); `allDone = first && !stageWasDone && every mission of the stage is now done`; `setResult({perfect, first, allDone, stage})`.
-- Rewards (`state/progress.ts`): `MISSION_XP = 100`, `MISSION_COINS = 25`, `+1 gem` only if `perfect`; first completion only; when all missions of the stage are done: `stagesCompleted += stage`, `stagesUnlocked += stage+1`; level = `1 + floor(xp/300)`. Level-up plays SFX `levelUp` 900 ms later.
+- Rewards (`state/progress.ts`): `MISSION_XP = 100`, `MISSION_COINS = 25`, `+1 gem` only if `perfect`; first completion only; when all missions of the stage are done: `stagesCompleted += stage`, `stagesUnlocked += stage+1`; level = `1 + floor(xp/300)`. Rank-up (the XP rank, shown as `Ранг N`) plays SFX `levelUp` 900 ms later.
 - Sound feedback: while a mission is open, `watchMissionFeedback(rootEl)` (`audio/missionFeedback.ts`) observes the `.mx-root` DOM with a `MutationObserver` (childList + `class` attribute changes, subtree) and plays SFX `correct` when a node newly gets a class in `GOOD = [mx-fb-good, mx-ans-correct, mx-dot-ok]` or `wrong` when it gets one in `BAD = [mx-fb-bad, mx-fb-half, mx-ans-wrong, mx-dot-bad]` (bad wins in a batch; debounced 350 ms). Missions therefore get audio for free by using the shared class names. Opening/closing a mission also plays `open`/`close` and ducks the music.
 - Keys (window `keydown`, mounted once): **`Escape` or `KeyX`** while a mission is open → `preventDefault`, `closeMission()` (works in every state incl. the result screen; rewards are already granted at finish; progress inside a half-done mission is lost). Dev-only (`import.meta.env.DEV`): `Alt+Digit1..9` → `openMission(11..19)`; `Shift+Digit1..9` → missions 1..9, `Shift+Digit0` → mission 10 (open a mission without walking to it). Do not ship these in production.
 - Per-mission heading (rendered by each body through `MissionHeader`): note the display numbering restarts per stage for stages 4–6 and M10 shows "4".
@@ -421,8 +421,8 @@ Numbering is per stage everywhere: stage 1 shows Мисия 1–4 (M10 = 4), sta
 - If `first`: `.mx-rewards` row (flex centred, gap `1em`): pill `[XP badge] +100 XP`, pill `[coin.png] +25`, and if perfect pill `[gem_stone.png] +1` (staggered `.12s`); each pill `1.5em` 900, radius full, navy gradient, border `.12em rgba(120,190,255,.6)`; XP badge = `1.6em` round `#7fe0ff→#2d7bf0` with white border and the literal text `XP`.
 - If not first: note (`1.3em`, `#cfe3ff`) `g('Вече си я завършил — само за упражнение!', 'Вече си я завършила — само за упражнение!')`.
 - If `first && !perfect`: extra note (`1.05em`, `mt -.6em`): `Без грешки ще получиш и скъпоценен камък!`
-- Buttons (flex centred, gap `.8em`, wrap): `Продължи` (`.mx-btn`, autoFocus) and, only for mission 19 once stage 6 is complete, `🏆 Сертификат` (gold). Continue → if `allDone` and not yet celebrating → show celebration (SFX `fanfare`); otherwise `closeMission()`.
-**Celebration** (only when `allDone`; i.e. the finishing mission of a stage that was not already completed): `Confetti` (big = 130 pieces when stage 6, else 46), bobbing trophy icon `6em`, title `.mx-celebrate-title` (`2.2em` 900 gold), sub `.mx-celebrate-sub` (`1.7em` 900 `#b8ffc6`), then buttons: stage 6 with certificate → gold `Към сертификата` (autoFocus) + small `Продължи`; otherwise gold `Продължи`.
+- Buttons (flex centred, gap `.8em`, wrap): `Продължи` (`.mx-btn`, autoFocus) and, only for mission 19 once stage 6 is complete, `🏆 Сертификат` (gold). Continue → if `allDone` and stage ≠ 6 and not yet celebrating → show celebration (SFX `fanfare`); otherwise `closeMission()`. Stage 6 has **no in-panel celebration**: closing the panel after M19's first win lets Glitch's 3D defeat play, then the `VictoryCelebration` overlay (section 8.6).
+**Celebration** (only when `allDone` and stage ≠ 6; i.e. the finishing mission of a stage 1–5 that was not already completed): `Confetti` (46 pieces; the big 130-piece variant is used by the victory overlay), bobbing trophy icon `6em`, title `.mx-celebrate-title` (`2.2em` 900 gold), sub `.mx-celebrate-sub` (`1.7em` 900 `#b8ffc6`), then a gold `Продължи` button.
 
 | Stage | Celebration title | Subtitle |
 |---|---|---|
@@ -431,11 +431,18 @@ Numbering is per stage everywhere: stage 1 shows Мисия 1–4 (M10 = 4), sta
 | 3 | `Завърши Света на личните данни!` | `Етап 4 е отключен!` |
 | 4 | `Завърши Света на измамите!` | `Етап 5 е отключен!` |
 | 5 | `Завърши Света на безопасното сърфиране!` | `Етап 6 е отключен!` |
-| 6 | `Победи Глич! Завърши всички светове! 🏆` | `g('Ти си истински Кибер герой!', 'Ти си истинска Кибер героиня!')` |
+| 6 | (not shown in the panel; see 8.6) | |
 (Celebration `Завърши …` titles also trigger the toast-sound regex.)
 
 ### 8.4 Confetti (`Confetti({big?})`)
 Absolute full-panel layer (`.mx-confetti`, `inset:0`, `overflow:hidden`, `pointer-events:none`, inherits radius). `big ? 130 : 46` `<i>` pieces generated once (`useMemo` on `big`): `left = rand·100%`, `animation-delay = -rand·4 s` (so they start mid-fall), `duration = 2.6 + rand·2.4 s`, colour cycles `['#ff5a5a','#ffd75a','#4fd35f','#4b9bff','#b777ff','#ff9a3c']`, initial rotation `rand·360°`. Piece `0.7em × 1.1em`, radius `.15em`, `top:-1em`, opacity .95; keyframes `mx-fall linear infinite`: `translateY(0 → 70em)` + `rotate(0 → 720°)`. Hidden under reduced motion. Also used by M19's victory (imported there).
+
+### 8.6 Победа (`VictoryCelebration`, `src/ui/VictoryCelebration.tsx` + `victory.css`)
+Full-screen winner overlay, mounted by the HUD host and shown while `useFinale.celebrating` (`state/finale.ts`, in-memory only). `.vc-root` is `absolute inset-0 z-40 pointer-events-auto`, `role="dialog" aria-modal`, `aria-label="Победа!"`: it blocks all game input underneath. Trigger: Glitch's defeat burst ends (`GlitchNpc` sets `{defeatPlaying:false, celebrating:true}` in one update) after the stage-6 completion edge and the M19 panel closing. It plays **once**: the state is not persisted, so a reload or later visit shows the completed state (no Glitch, open portal, fireworks) without the overlay.
+- Party step layers (back to front): sky gradient `.vc-sky`, rotating `.vc-rays`, `.vc-burst`, big `Confetti`, 5 CSS fireworks `.vc-firework-0..4` (delay `i*0.7 s`), then the card (`.vc-card anim-pop`) with the hero avatar + trophy and a waving happy robot (`HappyRobot` SVG). Music is ducked and SFX `victory` plays 150 ms after mount.
+- Texts: title `Ти победи Глич!` (`title-gold`); sub `g('Ти си истински Кибер герой!', 'Ти си истинска Кибер героиня!')`; `Вече знаеш как да пазиш паролите си, да разпознаваш измами и да сърфираш безопасно.`; `g('Продължавай да бъдеш смел и внимателен онлайн!', 'Продължавай да бъдеш смела и внимателна онлайн!')`.
+- Buttons: gold `Вземи сертификата` (autofocused without scrolling) → certificate step (the `Certificate` body inside a `.mx-root` panel; closing it, or Esc, ends the celebration); small `Към лобито` → `endCelebration()` + `goToScene('lobby')`. Enter within the first 300 ms is swallowed so the key that closed the panel does not trigger a button.
+- Ending the celebration reveals the golden portal (burst + toast) and the court fireworks in the Citadel.
 
 ### 8.5 `realCards.tsx` (shared by M4 and M5)
 Types: `Seg = [text: string, highlight?: boolean]`; `Segs({s, on})` renders each segment as a `<span>`, adding `.mx-m13-hl` (bg `#ffe14d`, text `#13204a`, weight 900, radius `.2em`) when `on && highlight`.
@@ -447,7 +454,7 @@ Types: `Seg = [text: string, highlight?: boolean]`; `Segs({s, on})` renders each
 
 ## 9. Certificate (`src/ui/missions/Certificate.tsx`)
 
-Entry: from the stage-6 celebration (`Към сертификата`) or from the result screen's `🏆 Сертификат` button (M19 only, when stage 6 is complete). Replaces the panel content (`cert` state in `Panel`). `onClose` = `closeMission`.
+Entry: from the victory overlay's `Вземи сертификата` button after the first completion (8.6; `onClose` = `endCelebration`), and after that from the M19 replay result screen's `🏆 Сертификат` button (when stage 6 is complete; replaces the panel content via `cert` state in `Panel`, `onClose` = `closeMission`).
 
 Data: `NICKNAMES = ['СинДракон77','ЗвезденЩит','КиберСова','ЛуненРицар','СребренаСтрела','ПикселенЛис','ГромовенВълк','ТихаЛуна42']` (made-up, never real names). `SHORT = ['Пароли','Съобщения','Лични данни','Измами','Сърфиране','Финал']` (badge captions, one per stage). Nickname persisted in `localStorage['cyberquest.nickname']` (plain string; accepted only if it is one of NICKNAMES; read/write wrapped in try/catch). Date = today as `DD.MM.YYYY` (zero-padded, local time). XP = `progress.xp`; completed = `stagesCompleted`.
 
