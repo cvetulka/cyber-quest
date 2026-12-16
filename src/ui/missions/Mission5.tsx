@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { AnswerButton, Dots, MissionHeader, RobotTip, shuffleIdx, useKeys, type MissionProps } from './shared'
-import { enterOnButton, useFocusOnChange } from './choice'
+import { enterOnButton, focusNoScroll, useFocusOnChange } from './choice'
 import { GameMailCard, InfoStrip, type Seg } from './realCards'
 import { useG } from '../../state/profile'
 import { SHOWCASE } from '../../showcase/boot'
@@ -261,7 +261,7 @@ export default function Mission5({ onFinish }: MissionProps) {
               </div>
               <RobotTip>{mail.why}</RobotTip>
               <div className="mx-actions">
-                <button type="button" className="mx-btn" onClick={next} autoFocus>
+                <button type="button" className="mx-btn" onClick={next} ref={focusNoScroll}>
                   {allDone ? 'Готово!' : 'Напред ➜'}
                 </button>
               </div>

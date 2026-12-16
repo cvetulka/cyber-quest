@@ -5,6 +5,7 @@ import { useProgress } from '../../state/progress'
 import { AnswerButton, RobotTip, icon, useKeys } from './shared'
 import { NICKNAMES, readNickname, saveNickname } from './nickname'
 import { SHORT_NAMES, downloadCertificate } from './certificatePng'
+import { focusNoScroll } from './choice'
 import './certificate.css'
 
 function today(): string {
@@ -101,7 +102,7 @@ export default function CertificateScreen({ onClose }: { onClose: () => void }) 
         <button type="button" className="mx-btn mx-btn-small" onClick={() => setNick(null)}>
           Смени името
         </button>
-        <button type="button" className="mx-btn mx-btn-gold" autoFocus disabled={busy} onClick={download}>
+        <button type="button" className="mx-btn mx-btn-gold" ref={focusNoScroll} disabled={busy} onClick={download}>
           Изтегли сертификата
         </button>
         <button type="button" className="mx-btn mx-btn-small" onClick={onClose}>

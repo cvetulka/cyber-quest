@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { AnswerButton, Dots, MissionHeader, RobotTip, icon, useKeys, type AnsState, type MissionProps } from './shared'
-import { choiceColor, enterOnButton } from './choice'
+import { choiceColor, enterOnButton, focusNoScroll } from './choice'
 import { useG } from '../../state/profile'
 import './mission8.css'
 
@@ -253,7 +253,7 @@ export default function Mission8({ onFinish }: MissionProps) {
               <div className="mx-feedback mx-fb-good" role="status">✔ Профилът ти е безопасен!</div>
               <RobotTip>Браво! Измислено име, рисуван герой, само приятели и никакви лични данни — така си {gg('защитен', 'защитена')}.</RobotTip>
               <div className="mx-actions">
-                <button type="button" className="mx-btn" onClick={() => onFinish(mistakes === 0)} autoFocus>
+                <button type="button" className="mx-btn" onClick={() => onFinish(mistakes === 0)} ref={focusNoScroll}>
                   Готово!
                 </button>
               </div>

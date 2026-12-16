@@ -33,8 +33,11 @@ Progress is saved in the browser's `localStorage`:
 | `cyberquest.input.v1` | input settings |
 | `cyberquest.audio.v1` | sound, music, volume |
 | `cyberquest.nickname` | certificate nickname |
+| `cyberquest.demo.v1` | demo switch (all levels open) |
 
 "Нулирай прогреса" clears only the progress.
+
+Demo switch: the toggle in the bottom-right HUD toolbar opens all 6 levels without changing saved progress; turn it off to go back. It is hidden in showcase mode.
 
 ## Dev shortcuts (dev server only)
 

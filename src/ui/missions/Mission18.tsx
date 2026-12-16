@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { AnswerButton, Dots, MissionHeader, RobotTip, shuffleIdx, useKeys, type MissionProps } from './shared'
-import { BADGE_NEUTRAL, LETTERS, choiceColor, choiceState, enterOnButton } from './choice'
+import { BADGE_NEUTRAL, LETTERS, choiceColor, choiceState, enterOnButton, focusNoScroll } from './choice'
 import { ChatCard, EmailCard, LessonCard, Segs, TruthCard, WebCard, type Seg } from './siteCards'
 
 type Kind = 'sms' | 'email' | 'web' | 'popup' | 'trade' | 'group'
@@ -244,7 +244,7 @@ export default function Mission18({ onFinish }: MissionProps) {
         <LessonCard text="Измамите изглеждат като истински! Провери подателя, номера и адреса. Не натискай линкове и не давай първи — и питай възрастен." />
         <RobotTip>Колкото повече прилича на истинското, толкова повече си струва да провериш кой стои зад него.</RobotTip>
         <div className="mx-actions">
-          <button type="button" className="mx-btn" onClick={finish} autoFocus>
+          <button type="button" className="mx-btn" onClick={finish} ref={focusNoScroll}>
             Готово!
           </button>
         </div>
@@ -333,7 +333,7 @@ export default function Mission18({ onFinish }: MissionProps) {
         <RobotTip>{robot}</RobotTip>
         {step2Done && (
           <div className="mx-actions">
-            <button type="button" className="mx-btn" onClick={next} autoFocus>
+            <button type="button" className="mx-btn" onClick={next} ref={focusNoScroll}>
               {last ? 'Напред ➜' : 'Следващо ➜'}
             </button>
           </div>

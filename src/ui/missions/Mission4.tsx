@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { TruthCard } from './realCards'
-import { enterOnButton } from './choice'
+import { enterOnButton, focusNoScroll } from './choice'
 import { AnswerButton, Dots, MissionHeader, RobotTip, useKeys, type AnsState, type MissionProps } from './shared'
 import './mission4.css'
 
@@ -289,7 +289,7 @@ export default function Mission4({ onFinish }: MissionProps) {
               {msg.scam && msg.truth && <TruthCard shows={msg.truth.shows} actual={msg.truth.actual} realLook={msg.truth.realLook} />}
               <RobotTip>{msg.tip}</RobotTip>
               <div className="mx-actions">
-                <button type="button" className="mx-btn" onClick={next} autoFocus>
+                <button type="button" className="mx-btn" onClick={next} ref={focusNoScroll}>
                   {last ? 'Готово!' : 'Напред ➜'}
                 </button>
               </div>

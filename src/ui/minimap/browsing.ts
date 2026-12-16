@@ -11,6 +11,7 @@ import {
 } from '../../data/browsingLayout'
 import { isStageCleared } from '../../data/stages'
 import { fillRect, markRect, polyline, stationDot, fillDisc, type MapCtx, type MinimapDrawer } from './kit'
+import { useDemo } from '../../state/demo'
 
 function roundedRectPath(c: MapCtx, x: number, y: number, w: number, h: number, r: number) {
   const { g } = c
@@ -30,7 +31,7 @@ function roundedRectPath(c: MapCtx, x: number, y: number, w: number, h: number, 
 
 export const browsingDrawer: MinimapDrawer = {
   view: { cx: 0, cz: -1, r: 26 },
-  staticKey: (p) => [14, 15, 16].map((id) => (p.missions[id] ? 1 : 0)).join('') + (isStageCleared(5, p.stagesCompleted) ? 'c' : 'o'),
+  staticKey: (p) => [14, 15, 16].map((id) => (p.missions[id] ? 1 : 0)).join('') + (isStageCleared(5, p.stagesCompleted) ? 'c' : 'o') + (useDemo.getState().demoUnlock ? 'd' : ''),
   draw(c) {
     const { g } = c
     const cx = c.mx(0)

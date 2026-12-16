@@ -88,6 +88,7 @@ export function UnlockBurst({ unlocked, color = '#5cb6ff', spark = '#9bd8ff' }: 
 
   useEffect(() => {
     if (unlocked && !prev.current) pending.current = true
+    if (!unlocked) pending.current = false
     prev.current = unlocked
   }, [unlocked])
 

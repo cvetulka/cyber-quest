@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Dots, MissionHeader, RobotTip, shuffleIdx, useKeys, type MissionProps } from './shared'
-import { enterOnButton } from './choice'
+import { enterOnButton, focusNoScroll } from './choice'
 import { useG } from '../../state/profile'
 import { play } from '../../audio/sfx'
 import './mission11.css'
@@ -267,7 +267,7 @@ export default function Mission11({ onFinish }: MissionProps) {
         <RobotTip>{finished ? TIP_DONE : TIPS[Math.min(wave, 2)]}</RobotTip>
         {finished && (
           <div className="mx-actions">
-            <button type="button" className="mx-btn" onClick={done} autoFocus>
+            <button type="button" className="mx-btn" onClick={done} ref={focusNoScroll}>
               Готово!
             </button>
           </div>

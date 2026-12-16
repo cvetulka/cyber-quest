@@ -314,7 +314,7 @@ export default function Mission16({ onFinish }: MissionProps) {
               ))}
             </div>
             {!asked && (
-              <button type="button" ref={askRef} className="mx-btn" style={{ alignSelf: 'center' }} autoFocus onClick={() => setAsked(true)}>
+              <button type="button" ref={askRef} className="mx-btn" style={{ alignSelf: 'center' }} onClick={() => setAsked(true)}>
                 🙋 Питам възрастен
               </button>
             )}

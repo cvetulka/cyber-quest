@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { AnswerButton, Dots, MissionFailed, MissionHeader, RobotTip, TimerPill, shuffleIdx, useCountdown, useKeys, type MissionProps } from './shared'
-import { BADGE_NEUTRAL, LETTERS, choiceColor, choiceState, enterOnButton } from './choice'
+import { BADGE_NEUTRAL, LETTERS, choiceColor, choiceState, enterOnButton, focusNoScroll } from './choice'
 import { useG } from '../../state/profile'
 
 interface Q {
@@ -41,11 +41,11 @@ const buildQuestions = (gg: (m: string, f: string) => string): Q[] => [
     why: 'Кодът от SMS е втората ключалка и е само твой. Дори името да е на приятел, профилът му може да е откраднат.',
   },
   {
-    emoji: '🏙️',
-    title: 'Задължително поле',
-    question: 'Регистрираш се в игра и полето „Град“ е задължително. Какво пишеш?',
-    options: ['Измислен град — Вълшебноград', 'Истинския си град', 'Града на най-добрия си приятел'],
-    why: 'Когато полето е задължително, напиши измислен отговор. Истинският град и градът на приятел издават къде живееш.',
+    emoji: '🔁',
+    title: 'Една парола за всичко?',
+    question: 'Имаш профил в игра, имейл и училищен профил. Може ли и трите да са с една и съща парола?',
+    options: ['Не — всеки профил има своя парола', 'Да, така по-лесно я помня', 'Да, ако паролата е дълга'],
+    why: 'Ако някой научи една парола, ще отключи всичките ти профили. Различните пароли са като различни ключове за различни врати.',
   },
   {
     emoji: '🗝️',
@@ -154,7 +154,7 @@ function Question({ q, order, index, results, onAnswer, onExpire, onNext }: Ques
       <RobotTip>{answered ? q.why : BEFORE}</RobotTip>
       {answered && (
         <div className="mx-actions">
-          <button type="button" className="mx-btn" onClick={onNext} autoFocus>
+          <button type="button" className="mx-btn" onClick={onNext} ref={focusNoScroll}>
             {last ? 'Готово!' : 'Следващо ➜'}
           </button>
         </div>
@@ -163,7 +163,7 @@ function Question({ q, order, index, results, onAnswer, onExpire, onNext }: Ques
   )
 }
 
-function Run({ onFinish, onRetry }: MissionProps & { onRetry: () => void }) {
+function Run({ onFinish }: MissionProps) {
   const gg = useG()
   const [questions] = useState(() => buildQuestions(gg))
   const [qOrder] = useState(() => shuffleIdx(TOTAL))
@@ -171,6 +171,8 @@ function Run({ onFinish, onRetry }: MissionProps & { onRetry: () => void }) {
   const [index, setIndex] = useState(0)
   const [results, setResults] = useState<(boolean | null)[]>(() => Array(TOTAL).fill(null))
   const [failedWhy, setFailedWhy] = useState<string | null>(null)
+  // a timeout retry resumes at the timed-out question: only its countdown restarts
+  const [attempt, setAttempt] = useState(0)
 
   const qi = qOrder[index]
 
@@ -183,14 +185,21 @@ function Run({ onFinish, onRetry }: MissionProps & { onRetry: () => void }) {
           sub="Бързи въпроси за пароли и кодове — имаш 15 секунди за всеки."
           extra={<TimerPill left={0} off />}
         />
-        <MissionFailed lesson={failedWhy} tip={BEFORE} onRetry={onRetry} />
+        <MissionFailed
+          lesson={failedWhy}
+          tip={BEFORE}
+          onRetry={() => {
+            setFailedWhy(null)
+            setAttempt((a) => a + 1)
+          }}
+        />
       </>
     )
   }
 
   return (
     <Question
-      key={index}
+      key={`${index}:${attempt}`}
       q={questions[qi]}
       order={optOrders[qi]}
       index={index}
@@ -206,8 +215,7 @@ function Run({ onFinish, onRetry }: MissionProps & { onRetry: () => void }) {
 }
 
 export default function Mission17({ onFinish }: MissionProps) {
-  const [run, setRun] = useState(0)
   const fin = useRef(onFinish)
   fin.current = onFinish
-  return <Run key={run} onFinish={(p) => fin.current(p)} onRetry={() => setRun((r) => r + 1)} />
+  return <Run onFinish={(p) => fin.current(p)} />
 }

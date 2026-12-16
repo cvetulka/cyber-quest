@@ -1,10 +1,11 @@
 import { EXIT_PORTAL_P, FOUNTAIN, HEDGES, LOBBY_GATE_P, PADS, PARK, PATHS, PRIV_STATIONS, VAULT } from '../../data/privacyLayout'
 import { isStageCleared } from '../../data/stages'
 import { fillDisc, fillRect, markRect, polyline, stationDot, type MinimapDrawer } from './kit'
+import { useDemo } from '../../state/demo'
 
 export const privacyDrawer: MinimapDrawer = {
   view: { cx: 0, cz: -0.4, r: 22 },
-  staticKey: (p) => [7, 8, 9].map((id) => (p.missions[id] ? 1 : 0)).join('') + (isStageCleared(3, p.stagesCompleted) ? 'c' : 'o'),
+  staticKey: (p) => [7, 8, 9].map((id) => (p.missions[id] ? 1 : 0)).join('') + (isStageCleared(3, p.stagesCompleted) ? 'c' : 'o') + (useDemo.getState().demoUnlock ? 'd' : ''),
   draw(c) {
     fillRect(c, PARK.x0, PARK.z0, PARK.x1, PARK.z1, '#6fbf5a', '#2f7a3a', 2)
     for (const p of PATHS) polyline(c, p.pts, '#d9c3a1', Math.max(2, p.w * c.k * 0.8))

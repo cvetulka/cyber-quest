@@ -797,6 +797,7 @@ No audio files. SFX via ZzFX, music via Web Audio, both on one shared `AudioCont
 - `useAudioSettings.subscribe(applyMusicSettings)`.
 - `useUI.subscribe`: scene change → `setMusicScene`; mission open/close → duck music to 50 % and play `open`/`close`; modal open/close → `open`/`close`; `transitioning` rising → `portal`; `robotLine` change → `tap`; `scrollsFound` grows → `collect`; new toast → `locked` if text matches `/заключен|Завърши/`, none if it matches `/^Намери съобщение/`, else `toast`.
 - `useProgress.subscribe`: when `level` increases → `levelUp` after 900 ms.
+- `glitchPop` is played by `GlitchNpc` (src/game/GlitchNpc.tsx) when the defeat burst starts; the sequence is coordinated with the ending through `state/finale.ts` (`useFinale.defeatPlaying`, in-memory only).
 - Other callers: `Player` (`step`), `triggerInteract` (`interact`), `ResultScreen` (`coin`, `fanfare`), mission UIs (`glitchHit`, `glitchHeal`, `poof`, keypad `tap`), start screen.
 
 ### 17.2 SFX (`sfx.ts`)

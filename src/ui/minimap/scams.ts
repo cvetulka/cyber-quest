@@ -1,10 +1,11 @@
 import { isStageCleared } from '../../data/stages'
 import { BANNERS_S, BOOTHS, EXIT_PORTAL_S, FAIR, LOBBY_GATE_S, PADS, PATHS, ROUND_TENTS, SCAM_STATIONS, TENT } from '../../data/scamsLayout'
 import { fillDisc, fillRect, markRect, polyline, stationDot, type MinimapDrawer } from './kit'
+import { useDemo } from '../../state/demo'
 
 export const scamsDrawer: MinimapDrawer = {
   view: { cx: 0, cz: 0, r: 25 },
-  staticKey: (p) => [11, 12, 13].map((id) => (p.missions[id] ? 1 : 0)).join('') + (isStageCleared(4, p.stagesCompleted) ? 'c' : 'o'),
+  staticKey: (p) => [11, 12, 13].map((id) => (p.missions[id] ? 1 : 0)).join('') + (isStageCleared(4, p.stagesCompleted) ? 'c' : 'o') + (useDemo.getState().demoUnlock ? 'd' : ''),
   draw(c) {
     fillRect(c, FAIR.x0, FAIR.z0, FAIR.x1, FAIR.z1, '#d9b27c', '#8a6a4a', 2)
     for (const p of PATHS) polyline(c, p.pts, '#efe0c4', Math.max(2, p.w * c.k * 0.8))

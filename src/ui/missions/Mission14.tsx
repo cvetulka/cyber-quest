@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { MissionHeader, Dots, RobotTip, useKeys, shuffleIdx, type MissionProps } from './shared'
-import { enterOnButton } from './choice'
+import { enterOnButton, focusNoScroll } from './choice'
 import { useG } from '../../state/profile'
 import './mission14.css'
 
@@ -171,7 +171,7 @@ export default function Mission14({ onFinish }: MissionProps) {
                 <div className="mx-parent-title">🙋 Помоли родител да потвърди</div>
                 <div className="mx-parent-sub">Настройките на браузъра се променят заедно с възрастен.</div>
                 <div className="mx-parent-btns">
-                  <button type="button" className="mx-btn" autoFocus onClick={confirmParent}>
+                  <button type="button" className="mx-btn" ref={focusNoScroll} onClick={confirmParent}>
                     👨‍👩‍👧 Родителят потвърждава
                   </button>
                   <button type="button" className="mx-btn mx-btn-small" onClick={() => setAsk(false)}>

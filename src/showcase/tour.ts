@@ -4,6 +4,7 @@
  */
 import { bumpSceneNonce, closeMission, goToScene, openMission, useUI, type MissionId, type SceneId } from '../state/ui'
 import { useProgress } from '../state/progress'
+import { endCelebration, useFinale } from '../state/finale'
 import { DEFAULT_COLORS, useProfile, type HeroColors } from '../state/profile'
 import { resetJoystick, useInput } from '../state/input'
 import { useLoading } from '../state/loading'
@@ -56,6 +57,7 @@ async function resetTo(c: StepCtx, scene: SceneId, done: readonly Featured[], op
   resetJoystick()
   useUI.setState({ activeMission: null, modal: null, nearby: null, scrollsFound: [], scene, fade: 0 })
   bumpSceneNonce()
+  useFinale.setState({ defeatPlaying: false, celebrating: false })
   useProgress.setState(demoProgress(done))
   // memory storage only (boot.ts isolated it): the certificate must ask for the nickname again
   localStorage.removeItem(NICKNAME_KEY)
@@ -310,9 +312,10 @@ export const TOUR: Record<StepName, StepImpl> = {
       await hold(c, 'resultHold')
       const cont = await waitFor(() => $<HTMLButtonElement>('.mx-root .mx-result .mx-btn:not(.mx-btn-gold)'), { signal: c.signal, label: 'result continue' })
       await pickClick(cont, c)
-      await waitFor(() => $('.mx-root .mx-celebrate-title'), { signal: c.signal, label: 'stage-6 celebration' })
+      await waitFor(() => useUI.getState().activeMission === null, { signal: c.signal, label: 'mission closed' })
+      await waitFor(() => $('.vc-root .vc-title'), { signal: c.signal, timeoutMs: 15000, label: 'victory celebration' })
       await hold(c, 'celebrateHold')
-      const cert = await waitFor(() => $<HTMLButtonElement>('.mx-root .mx-result .mx-btn-gold'), { signal: c.signal, label: 'certificate button' })
+      const cert = await waitFor(() => $<HTMLButtonElement>('.vc-cert-btn'), { signal: c.signal, label: 'certificate button' })
       await pickClick(cert, c)
       const nick = await waitFor(() => $<HTMLButtonElement>('.mx-root .mx-cert-nicks button'), { signal: c.signal, timeoutMs: 15000, label: 'nickname picker' })
       await pickClick(nick, c)
@@ -321,6 +324,9 @@ export const TOUR: Record<StepName, StepImpl> = {
     },
   },
   certificate: {
-    run: (c) => hold(c, 'certHold'),
+    run: async (c) => {
+      await hold(c, 'certHold')
+      endCelebration()
+    },
   },
 }

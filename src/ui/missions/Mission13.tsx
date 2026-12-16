@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnswerButton, Dots, MissionHeader, RobotTip, shuffleIdx, useKeys, type AnsState, type MissionProps } from './shared'
-import { BADGE_NEUTRAL, choiceColor, choiceState, enterOnButton } from './choice'
+import { BADGE_NEUTRAL, choiceColor, choiceState, enterOnButton, focusNoScroll } from './choice'
 import { ChatCard, EmailCard, LessonCard, Segs, TruthCard, WebCard, type Seg, type Variant } from './siteCards'
 
 export { Segs, WebCard, EmailCard }
@@ -186,7 +186,7 @@ export default function Mission13({ onFinish }: MissionProps) {
           <LessonCard text={LESSON} />
           <RobotTip>{LESSON_TIP}</RobotTip>
           <div className="mx-actions">
-            <button type="button" className="mx-btn" onClick={finish} autoFocus>
+            <button type="button" className="mx-btn" onClick={finish} ref={focusNoScroll}>
               Готово!
             </button>
           </div>
@@ -342,7 +342,7 @@ export default function Mission13({ onFinish }: MissionProps) {
 
         {answered2 && (
           <div className="mx-actions">
-            <button type="button" className="mx-btn" onClick={next} autoFocus>
+            <button type="button" className="mx-btn" onClick={next} ref={focusNoScroll}>
               {round === LAST ? 'Напред ➜' : 'Следващо ➜'}
             </button>
           </div>

@@ -86,7 +86,7 @@ The **lobby** shows 6 portals in an arc. Stage 1 is always unlocked; stage N unl
 - **Player:** a procedural cartoon kid with big expressive eyes (with blink), eyebrows, blush, an open smile, and a glowing shield backpack. **Boy**: curly fluffy brown hair, blue hoodie. **Girl**: smooth hair, side fringe, big pigtails with purple bows, purple hoodie and skirt. The design came from the owner's daughter's feedback ("give him a mouth and beautiful hair").
 - **Hero picker:** first launch shows "Cyber Quest — Избери своя герой!" with Момче/Момиче cards, a large drag-to-rotate 3D preview, colour swatches (Суитшърт 8, Коса 7, Кожа 5 inclusive tones, Обувки 7), "🎲 Изненадай ме" and "Започни!". Clicking the HUD avatar reopens it as "Смени героя".
 - **Robot:** white floating helper with a dark visor, cyan happy eyes, antennae and a chest shield. Speaks scene-specific lines; E cycles lines.
-- **NPCs:** hooded scammer (KayKit Rogue_Hooded, purple cloak, stage 1), "Геймър" stranger (stage 2), "Търговеца" merchant (stage 4), "Спасителя" lifeguard (stage 5), **Глич** (stage 6: cute purple pixel-cube glitch creature; friendly with a party hat after defeat).
+- **NPCs:** hooded scammer (KayKit Rogue_Hooded, purple cloak, stage 1), "Геймър" stranger (stage 2), "Търговеца" merchant (stage 4), "Спасителя" lifeguard (stage 5), **Глич** (stage 6: cute purple pixel-cube glitch creature; bursts into harmless pixel sparks when defeated).
 - Details: 03.
 
 ## 8. HUD and UI (summary)
@@ -141,4 +141,4 @@ The detailed docs describe the code as it is and mark each deviation "⚠ Spec d
 - ~~Touch controls for phones and tablets (on-screen joystick; only an E button exists).~~ done 2026-12-12
 - ~~Initial load size: 2k HDRI and 2k paving textures, ~1.4 MB JS chunk (code-split per scene, compress textures).~~ done 2026-12-12
 - Inventory / Achievements / Map buttons are decorative ("Скоро!").
-- Not verified headlessly: certificate PNG download, Глич's friendly state, victory portal (the owner reported "it works so far").
+- Not verified headlessly: certificate PNG download, Глич's defeat sequence, victory portal (the owner reported "it works so far").

@@ -1,10 +1,11 @@
 import { COURT, EXIT_PORTAL, LOBBY_GATE, STATIONS } from '../../data/academyLayout'
 import { isStageCleared } from '../../data/stages'
 import { fillRect, markRect, stationDot, type MinimapDrawer } from './kit'
+import { useDemo } from '../../state/demo'
 
 export const academyDrawer: MinimapDrawer = {
   view: { cx: 0, cz: -0.5, r: 18 },
-  staticKey: (p) => [1, 2, 3, 10].map((id) => (p.missions[id] ? 1 : 0)).join('') + (isStageCleared(1, p.stagesCompleted) ? 'c' : 'o'),
+  staticKey: (p) => [1, 2, 3, 10].map((id) => (p.missions[id] ? 1 : 0)).join('') + (isStageCleared(1, p.stagesCompleted) ? 'c' : 'o') + (useDemo.getState().demoUnlock ? 'd' : ''),
   draw(c) {
     const { g } = c
     fillRect(c, COURT.x0, -12.7, COURT.x1, 12, '#d9c3a1', '#a58a66', 2)

@@ -35,6 +35,8 @@ export const FINAL_STATIONS: PrivacyStationDef[] = [
   { id: 19, num: 3, x: ARENA.x, z: ARENA.z, ringR: 3.0, color: '#c05bff', name: 'Битката с Глич', label: 'Мисия 3: Битката с Глич', signY: 6.6, signScale: 1.25 },
 ]
 
+/** Sky behind the arena as seen from the spawn: centre of the victory fireworks. */
+export const FIREWORKS_F = { x: 0, y: 16, z: -24 }
 export const GLITCH_POS = { x: ARENA.x, z: ARENA.z, y: 2.9 }
 export const ROBOT_POS_F = { x: -5.2, z: 8.6 }
 /** "Back to lobby" gate behind the spawn; local +Z faces -Z. */
@@ -243,15 +245,32 @@ const HINTS_F: Record<number, string> = {
   19: 'Арената в средата е за Мисия 3: Битката с Глич. Използвай всичко, което научи!',
 }
 
+/** Why mission 19 (Glitch) is still closed, or null when it may open. Missions 17 and 18 are never locked. */
+export function finalMissionLock(id: number, done: Progress['missions']): string | null {
+  if (id !== 19 || done[19]) return null
+  const m17 = !done[17]
+  const m18 = !done[18]
+  if (m17 && m18) return 'Първо мини Мисия 1 и Мисия 2!'
+  if (m17) return 'Първо мини Мисия 1!'
+  if (m18) return 'Първо мини Мисия 2!'
+  return null
+}
+
 /** Robot script for the Citadel (02b section 4.3). `gf` = the player is a girl (feminine forms). */
-export function robotLinesF(done: Progress['missions'], gf: boolean): string[] {
-  const next = STAGE6.find((i) => !done[i])
-  if (next === undefined) {
-    return [gf ? 'Ти си истинска Кибер героиня! 🏆' : 'Ти си истински Кибер герой! 🏆', 'Златният портал вдясно те връща в лобито. Натисни E до него!']
+export function robotLinesF(done: Progress['missions'], gf: boolean, phase: 'play' | 'ending' | 'won'): string[] {
+  if (phase === 'won') {
+    return [
+      gf ? 'Ти си истинска Кибер героиня! 🏆' : 'Ти си истински Кибер герой! 🏆',
+      'Глич се разпиля на безобидни пикселчета — мрежата е в безопасност!',
+      'Златният портал вдясно те връща в лобито. Натисни E до него!',
+    ]
   }
+  if (phase === 'ending') return ['Браво! Глич губи сили — гледай!']
+  const next = STAGE6.find((i) => !done[i]) ?? 19
   const greet = gf
     ? 'Това е последното предизвикателство! Глич е събрал всички трикове. Готова ли си?'
     : 'Това е последното предизвикателство! Глич е събрал всички трикове. Готов ли си?'
   const started = STAGE6.some((i) => done[i])
-  return started ? [HINTS_F[next], 'Глич обича да обърква. Спокойно, ти знаеш какво да правиш!'] : [greet, HINTS_F[next]]
+  if (!started) return [greet, HINTS_F[next]]
+  return [HINTS_F[next], done[19] ? 'Глич е победен, но още не е изчезнал! Довърши последните изпитания!' : 'Глич обича да обърква. Спокойно, ти знаеш какво да правиш!']
 }

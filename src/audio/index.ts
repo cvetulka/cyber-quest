@@ -59,7 +59,7 @@ export function initAudio(): void {
     if (s.toasts !== prev.toasts && s.toasts.length > 0) {
       const newest = s.toasts[s.toasts.length - 1]
       if (!prev.toasts.some((t) => t.id === newest.id)) {
-        if (/заключен|Завърши/.test(newest.text)) play('locked')
+        if (/заключен|Завърши|Първо мини/.test(newest.text)) play('locked')
         else if (!/^Намери съобщение/.test(newest.text)) play('toast')
       }
     }

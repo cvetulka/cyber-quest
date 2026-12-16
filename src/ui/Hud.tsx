@@ -4,6 +4,7 @@ import { useInput } from '../state/input'
 import Avatar from './Avatar'
 import Minimap from './minimap/Minimap'
 import MissionHost from './missions/MissionHost'
+import VictoryCelebration from './VictoryCelebration'
 import { icon } from './missions/shared'
 import { SettingsModal, ConfirmResetModal } from './Modals'
 import { HeroModal } from './HeroPicker'
@@ -14,25 +15,31 @@ import { closeModal, openModal, SCROLL_COUNT, showToast, useUI } from '../state/
 import { missionsOfStage, useProgress, XP_PER_LEVEL } from '../state/progress'
 import { isStageUnlocked, STAGES } from '../data/stages'
 import { SCENE_DEFS } from '../scenes/registry'
+import { useDemo } from '../state/demo'
+import { useFinale } from '../state/finale'
+import { SHOWCASE } from '../showcase/boot'
 
 function XpPanel() {
   const narrow = useNarrow()
   const level = useProgress((s) => s.level)
   const xp = useProgress((s) => s.xp)
   const inLevel = xp % XP_PER_LEVEL
+  const scene = useUI((s) => s.scene)
+  const sceneStage = SCENE_DEFS[scene].stage
+  const reached = useProgress((s) => Math.max(1, ...s.stagesUnlocked))
   return (
     <div className="flex items-center">
       <button type="button" aria-label="Смени героя" onClick={() => openModal('hero')} className="avatar-btn pointer-events-auto shrink-0 rounded-full min-h-[44px] min-w-[44px]">
         <Avatar />
       </button>
       <div className="-ml-[0.9em] flex flex-col gap-[0.35em] pt-[0.2em]">
-        <div className="hud-pill hud-text ml-[0.1em] self-start px-[1.3em] py-[0.15em] pl-[1.9em] text-[1.35em] font-black leading-[1.3]">Ниво {level}</div>
+        <div title="Ниво = светът, в който си" aria-label="Ниво = светът, в който си" className="hud-pill hud-text ml-[0.1em] self-start px-[1.3em] py-[0.15em] pl-[1.9em] text-[1.35em] font-black leading-[1.3]">Ниво {sceneStage ?? reached}</div>
         <div className={`hud-pill relative h-[1.9em] overflow-hidden pl-[1.9em] ${narrow ? 'w-[10em]' : 'w-[14.5em]'}`}>
           <div className="absolute inset-y-[0.25em] left-[1.7em] right-[0.3em] overflow-hidden rounded-full bg-[rgba(5,12,34,0.6)]">
             <div className="xp-fill h-full rounded-full" style={{ width: `${(inLevel / XP_PER_LEVEL) * 100}%` }} />
           </div>
-          <div className="hud-text absolute inset-0 flex items-center justify-center pl-[1.2em] text-[1em] font-black">
-            {inLevel} / {XP_PER_LEVEL} XP
+          <div className={`hud-text absolute inset-0 flex items-center justify-center whitespace-nowrap pl-[1.2em] font-black ${narrow ? 'text-[0.85em]' : 'text-[1em]'}`}>
+            Ранг {level} · {inLevel} / {XP_PER_LEVEL} XP
           </div>
         </div>
       </div>
@@ -46,7 +53,8 @@ function TitleBanner() {
   const completed = useProgress((s) => s.stagesCompleted)
   const compact = useCompact()
   const narrow = useNarrow()
-  const unlocked = useMemo(() => STAGES.filter((s) => isStageUnlocked(s.id, completed)).length, [completed])
+  const demo = useDemo((s) => s.demoUnlock)
+  const unlocked = useMemo(() => STAGES.filter((s) => isStageUnlocked(s.id, completed, SHOWCASE || demo)).length, [completed, demo])
   const lobby = scene === 'lobby'
   const { title, sub } = SCENE_TITLES[scene]
   const ribbon = lobby && completed.includes(6) ? g(...GAME_COMPLETE_SUB) : sub
@@ -193,10 +201,34 @@ const BOTTOM_ITEMS = [
   { src: 'world_map', label: 'Карта' },
 ]
 
+function DemoToggle() {
+  const demo = useDemo((s) => s.demoUnlock)
+  const toggle = useDemo((s) => s.toggleDemoUnlock)
+  const compact = useCompact()
+  const label = 'Демо: всички нива'
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-pressed={demo}
+      onClick={() => {
+        toggle()
+        showToast(demo ? 'Демо режим е изключен' : 'Демо режим: всички нива са отключени')
+      }}
+      className={`stage-btn hud-btn pointer-events-auto flex flex-col items-center justify-center gap-[0.1em] min-h-[44px] min-w-[44px] ${compact ? 'h-[4.8em] w-[4.8em]' : 'h-[6em] w-[6.2em]'} ${demo ? 'outline outline-[0.2em] outline-[#ffd75a] shadow-[0_0_0.9em_rgba(255,215,90,0.7)]' : 'opacity-80'}`}
+    >
+      <span className="text-[2em] leading-none" aria-hidden>🔓</span>
+      {!compact && <span className="hud-text text-[0.9em] font-extrabold">Демо {demo ? 'вкл.' : 'изкл.'}</span>}
+    </button>
+  )
+}
+
 function BottomButtons() {
   const compact = useCompact()
   return (
     <div className="flex gap-[0.8em]">
+      {!SHOWCASE && <DemoToggle />}
       {BOTTOM_ITEMS.map((it) => (
         <button
           key={it.src}
@@ -229,8 +261,9 @@ function Toasts() {
 function InteractPrompt({ touch }: { touch: boolean }) {
   const nearby = useUI((s) => s.nearby)
   const blocked = useUI((s) => s.modal !== null || s.transitioning || s.activeMission !== null)
+  const celebrating = useFinale((s) => s.celebrating)
   // on touch devices the big E button (TouchControls) carries the label instead
-  if (!nearby || blocked || touch) return null
+  if (!nearby || blocked || celebrating || touch) return null
   return (
     <div className="absolute bottom-[17%] left-1/2 -translate-x-1/2">
       <div className="anim-prompt hud-panel flex flex-col items-center px-[1.6em] py-[0.55em]">
@@ -305,6 +338,7 @@ export default function Hud() {
       </div>
       <Toasts />
       <MissionHost />
+      <VictoryCelebration />
       <InteractPrompt touch={touch} />
       {modal === 'settings' && <SettingsModal />}
       {modal === 'confirmReset' && <ConfirmResetModal />}

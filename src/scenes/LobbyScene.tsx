@@ -15,6 +15,7 @@ import { Bushes, Flowers, GrassField, Lamp, Trees } from '../game/props'
 import Robot from '../game/Robot'
 import { runtime } from '../game/runtime'
 import { Castle, Ground, Houses } from '../game/structures'
+import { useDemo } from '../state/demo'
 import { useG } from '../state/profile'
 import { useProgress } from '../state/progress'
 import { ROBOT_LINES, goToScene, showToast } from '../state/ui'
@@ -51,8 +52,9 @@ export default function LobbyScene() {
   const player = useRef<THREE.Group>(null)
   const stagesCompleted = useProgress((s) => s.stagesCompleted)
   const gameComplete = useProgress((s) => s.stagesCompleted.includes(6))
+  const demo = useDemo((s) => s.demoUnlock)
   const gx = useG()
-  const live = useMemo(() => STAGES.map((s) => liveStage(s, stagesCompleted)), [stagesCompleted])
+  const live = useMemo(() => STAGES.map((s) => liveStage(s, stagesCompleted, demo || undefined)), [stagesCompleted, demo])
   const lines = useMemo(
     () =>
       gameComplete
