@@ -9,37 +9,61 @@ export interface AudioSettings {
   sfxVolume: number
 }
 
-const DEFAULTS: AudioSettings = { musicOn: true, musicVolume: 0.7, sfxOn: true, sfxVolume: 0.7 }
+export const AUDIO_DEFAULTS: AudioSettings = { musicOn: true, musicVolume: 0.7, sfxOn: true, sfxVolume: 0.7 }
 
-const clamp01 = (n: number, fallback: number) => (typeof n === 'number' && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : fallback)
+const bool = (v: unknown, fallback: boolean): boolean => (typeof v === 'boolean' ? v : fallback)
 
-function sanitize(p: Partial<AudioSettings>, base: AudioSettings): AudioSettings {
+const volume = (v: unknown, fallback: number): number =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback
+
+function sanitize(p: Partial<Record<keyof AudioSettings, unknown>>, base: AudioSettings): AudioSettings {
   return {
-    musicOn: typeof p.musicOn === 'boolean' ? p.musicOn : base.musicOn,
-    musicVolume: p.musicVolume === undefined ? base.musicVolume : clamp01(p.musicVolume, base.musicVolume),
-    sfxOn: typeof p.sfxOn === 'boolean' ? p.sfxOn : base.sfxOn,
-    sfxVolume: p.sfxVolume === undefined ? base.sfxVolume : clamp01(p.sfxVolume, base.sfxVolume),
+    musicOn: bool(p.musicOn, base.musicOn),
+    musicVolume: volume(p.musicVolume, base.musicVolume),
+    sfxOn: bool(p.sfxOn, base.sfxOn),
+    sfxVolume: volume(p.sfxVolume, base.sfxVolume),
+  }
+}
+
+export function parseAudioSettings(raw: string | null): AudioSettings {
+  if (!raw) return { ...AUDIO_DEFAULTS }
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return { ...AUDIO_DEFAULTS }
+    return sanitize(parsed as Partial<Record<keyof AudioSettings, unknown>>, AUDIO_DEFAULTS)
+  } catch {
+    return { ...AUDIO_DEFAULTS }
   }
 }
 
 function load(): AudioSettings {
   try {
-    const raw = localStorage.getItem(AUDIO_KEY)
-    if (raw) return sanitize(JSON.parse(raw) as Partial<AudioSettings>, DEFAULTS)
+    return parseAudioSettings(localStorage.getItem(AUDIO_KEY))
   } catch {
-    /* storage unavailable or corrupt: use defaults */
+    return { ...AUDIO_DEFAULTS }
   }
-  return { ...DEFAULTS }
 }
 
 export const useAudioSettings = create<AudioSettings>()(() => load())
 
-export function setAudio(patch: Partial<AudioSettings>): void {
-  const next = sanitize(patch, useAudioSettings.getState())
-  useAudioSettings.setState(next)
+let lastWritten: string | null = null
+
+useAudioSettings.subscribe((s) => {
+  const str = JSON.stringify({
+    musicOn: s.musicOn,
+    musicVolume: s.musicVolume,
+    sfxOn: s.sfxOn,
+    sfxVolume: s.sfxVolume,
+  })
+  if (str === lastWritten) return
   try {
-    localStorage.setItem(AUDIO_KEY, JSON.stringify(next))
+    localStorage.setItem(AUDIO_KEY, str)
+    lastWritten = str
   } catch {
-    /* ignore */
+    /* storage unavailable: settings live in memory only */
   }
+})
+
+export function setAudio(patch: Partial<AudioSettings>): void {
+  useAudioSettings.setState(sanitize(patch, useAudioSettings.getState()))
 }

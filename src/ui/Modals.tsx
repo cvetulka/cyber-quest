@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { play } from '../audio/sfx'
-import { setAudio, useAudioSettings } from '../audio/settings'
 import { setInputMode, useInput, type InputMode } from '../state/input'
 import { useProgress } from '../state/progress'
 import { useG } from '../state/profile'
 import { closeModal, openModal, showToast, useUI } from '../state/ui'
+import { AudioSettingsRows } from './AudioSettings'
 
 export function Backdrop({ title, wide, children }: { title: string; wide?: boolean; children: ReactNode }) {
   // Captured during render: autoFocus runs at commit, before any effect, so an effect would see the modal's own button.
@@ -68,48 +68,6 @@ export function Btn({
   )
 }
 
-export function SoundRow({
-  label,
-  on,
-  volume,
-  onToggle,
-  onVolume,
-}: {
-  label: string
-  on: boolean
-  volume: number
-  onToggle: () => void
-  onVolume: (v: number) => void
-}) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '.7em', margin: '.5em 0' }}>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        aria-label={label}
-        onClick={onToggle}
-        className="min-h-[44px] cursor-pointer rounded-xl px-3 font-bold text-white"
-        style={{ minWidth: '6.5em', background: on ? TONES.blue : TONES.ghost, border: '2px solid rgba(255,255,255,.35)' }}
-      >
-        {label}: {on ? 'Вкл.' : 'Изкл.'}
-      </button>
-      <input
-        type="range"
-        min={0}
-        max={100}
-        step={5}
-        value={Math.round(volume * 100)}
-        disabled={!on}
-        aria-label={`${label}: сила на звука`}
-        onChange={(e) => onVolume(Number(e.target.value) / 100)}
-        onPointerUp={() => play('tap')}
-        style={{ flex: 1, opacity: on ? 1 : 0.4 }}
-      />
-    </div>
-  )
-}
-
 const MODES: { id: InputMode; label: string }[] = [
   { id: 'auto', label: 'Автоматично' },
   { id: 'keyboard', label: 'Клавиатура и мишка' },
@@ -146,35 +104,11 @@ function ControlsRow() {
 }
 
 export function SettingsModal() {
-  const musicOn = useAudioSettings((s) => s.musicOn)
-  const musicVolume = useAudioSettings((s) => s.musicVolume)
-  const sfxOn = useAudioSettings((s) => s.sfxOn)
-  const sfxVolume = useAudioSettings((s) => s.sfxVolume)
   return (
     <Backdrop title="Настройки">
       <div className="settings-grid">
         <style>{`@media (max-height: 500px) { .settings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; align-items: start; } }`}</style>
-        <SoundRow
-          label="Музика"
-          on={musicOn}
-          volume={musicVolume}
-          onToggle={() => {
-            setAudio({ musicOn: !musicOn })
-            play('tap')
-          }}
-          onVolume={(v) => setAudio({ musicVolume: v })}
-        />
-        <SoundRow
-          label="Звуци"
-          on={sfxOn}
-          volume={sfxVolume}
-          onToggle={() => {
-            const next = !sfxOn
-            setAudio({ sfxOn: next })
-            if (next) play('tap')
-          }}
-          onVolume={(v) => setAudio({ sfxVolume: v })}
-        />
+        <AudioSettingsRows />
         <ControlsRow />
       </div>
       <div style={{ display: 'grid', gap: '.5em', marginTop: '.8em' }}>

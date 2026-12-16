@@ -7,6 +7,7 @@ import { MaterialsProvider } from './game/materials'
 import { AdaptiveQuality, Lighting, PostFx, ShaderWarmup } from './game/SceneKit'
 import { LoadingFlag, useLoading } from './state/loading'
 import { useUI } from './state/ui'
+import { initAudio } from './audio'
 import Hud from './ui/Hud'
 import StartScreen from './ui/StartScreen'
 import LoadingOverlay, { SceneMounted } from './ui/LoadingOverlay'
@@ -22,6 +23,7 @@ export default function App() {
   useEffect(() => {
     if (ready) preloadAfter(scene)
   }, [ready, scene])
+  useEffect(() => initAudio(), [])
   const Scene = SCENES[scene]
   return (
     <div className="fixed inset-0">
@@ -49,7 +51,6 @@ export default function App() {
       {/* host for the hero-picker canvas: above the StartScreen (60), below the loading overlay (90) */}
       <div id="hero-canvas-host" className="pointer-events-none fixed inset-0 z-[70]" />
       <LoadingOverlay />
-      {/* the Audio plan adds `useEffect(() => initAudio(), [])` above */}
     </div>
   )
 }
