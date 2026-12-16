@@ -15,7 +15,8 @@ import {
   robotLinesF,
 } from '../data/finalLayout'
 import { FINAL } from '../data/phStages'
-import { isStageCleared, type Stage } from '../data/stages'
+import { SHOWCASE } from '../showcase/boot'
+import type { Stage } from '../data/stages'
 import CameraController from '../game/CameraController'
 import { createCameraRig } from '../game/cameraRig'
 import { CastleGate, HedgeMaze } from '../game/FinalStations'
@@ -32,6 +33,7 @@ import { GateWall, UnlockBurst } from '../game/stageKit'
 import { LobbyGate } from '../game/stageExits'
 import { Ground } from '../game/structures'
 import { useDemo } from '../state/demo'
+import { useFinale } from '../state/finale'
 import { useProfile } from '../state/profile'
 import { useProgress } from '../state/progress'
 import { goToScene, openMission } from '../state/ui'
@@ -74,18 +76,21 @@ function VictoryInteractable() {
 
 function VictoryPortal() {
   const demo = useDemo((s) => s.demoUnlock)
-  const done = useProgress((s) => isStageCleared(6, s.stagesCompleted, demo || undefined))
+  const realDone = useProgress((s) => s.stagesCompleted.includes(6))
+  const playing = useFinale((s) => s.defeatPlaying)
+  const ended = realDone && !playing
+  const open = demo || SHOWCASE || ended
 
   return (
     <group position={[VICTORY_PORTAL.x, 0, VICTORY_PORTAL.z]} rotation-y={VICTORY_PORTAL.rotY}>
-      {done && (
+      {open && (
         <>
           <GateWall />
           <Portal stage={VICTORY_STAGE} badge="" />
         </>
       )}
-      <UnlockBurst unlocked={done} color="#ffd36b" spark="#fff2b0" />
-      {done && <VictoryInteractable />}
+      <UnlockBurst unlocked={ended} color="#ffd36b" spark="#fff2b0" />
+      {open && <VictoryInteractable />}
     </group>
   )
 }
@@ -94,8 +99,10 @@ function RobotF() {
   const d17 = useProgress((s) => s.missions[17] === true)
   const d18 = useProgress((s) => s.missions[18] === true)
   const d19 = useProgress((s) => s.missions[19] === true)
+  const playing = useFinale((s) => s.defeatPlaying)
   const girl = useProfile((s) => s.gender === 'girl')
-  const lines = useMemo(() => robotLinesF({ 17: d17, 18: d18, 19: d19 }, girl), [d17, d18, d19, girl])
+  const d19End = d19 && !playing
+  const lines = useMemo(() => robotLinesF({ 17: d17, 18: d18, 19: d19End }, girl), [d17, d18, d19End, girl])
   return <Robot pos={ROBOT_POS_F} idleLook={ROBOT_LOOK} lines={lines} />
 }
 

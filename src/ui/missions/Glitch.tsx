@@ -1,14 +1,14 @@
 /** Glitch, the mischievous pixel-cube blob (05b §10.5). Pure SVG, decorative for the mission's story. */
-export default function Glitch({ mood, hit, heal }: { mood: 'mean' | 'friendly'; hit?: boolean; heal?: boolean }) {
-  const friendly = mood === 'friendly'
-  const body = friendly ? '#6f7bff' : '#8b3dff'
-  const accent = friendly ? '#3ee8c5' : '#ff2fd0'
+export default function Glitch({ mood, hit, heal }: { mood: 'mean' | 'defeated'; hit?: boolean; heal?: boolean }) {
+  const defeated = mood === 'defeated'
+  const body = '#8b3dff'
+  const accent = '#ff2fd0'
   const cyan = '#2ff3ff'
   const dark = '#5b1fc9'
   const ink = '#1b0b3a'
-  const cls = `mx-glitch ${friendly ? 'mx-glitch-friendly' : ''} ${hit ? 'mx-glitch-hit' : ''} ${heal ? 'mx-glitch-heal' : ''}`
+  const cls = `mx-glitch ${defeated ? 'mx-glitch-defeated' : ''} ${hit ? 'mx-glitch-hit' : ''} ${heal ? 'mx-glitch-heal' : ''}`
   return (
-    <svg className={cls} viewBox="0 0 160 160" role="img" aria-label={friendly ? 'Глич — приятелски настроен' : 'Глич'}>
+    <svg className={cls} viewBox="0 0 160 160" role="img" aria-label={defeated ? 'Глич се разпада на пиксели' : 'Глич'}>
       <ellipse cx="80" cy="146" rx="46" ry="7" fill="rgba(0,0,0,.28)" />
       <rect x="26" y="26" width="14" height="14" fill={body} />
       <rect x="120" y="22" width="12" height="12" fill={accent} />
@@ -28,19 +28,24 @@ export default function Glitch({ mood, hit, heal }: { mood: 'mean' | 'friendly';
         <rect className="mx-glitch-slice mx-glitch-s2" x="30" y="60" width="100" height="6" fill={accent} opacity={0.5} />
         <circle cx="62" cy="78" r="19" fill="#fff" />
         <circle cx="100" cy="78" r="19" fill="#fff" />
-        <g className="mx-glitch-pupils">
-          <circle cx="65" cy="81" r="9" fill={ink} />
-          <circle cx="103" cy="81" r="9" fill={ink} />
-          <circle cx="62" cy="77" r="3.2" fill="#fff" />
-          <circle cx="100" cy="77" r="3.2" fill="#fff" />
-        </g>
-        {friendly ? (
+        {defeated ? (
+          <g className="mx-glitch-dizzy" fill="none" stroke={ink} strokeWidth="3.5" strokeLinecap="round">
+            <path d="M62 78 m0 -2 a2 2 0 1 1 3 2 a6 6 0 1 1 -8 -4 a10 10 0 1 1 13 9" />
+            <path d="M100 78 m0 -2 a2 2 0 1 1 3 2 a6 6 0 1 1 -8 -4 a10 10 0 1 1 13 9" />
+          </g>
+        ) : (
+          <g className="mx-glitch-pupils">
+            <circle cx="65" cy="81" r="9" fill={ink} />
+            <circle cx="103" cy="81" r="9" fill={ink} />
+            <circle cx="62" cy="77" r="3.2" fill="#fff" />
+            <circle cx="100" cy="77" r="3.2" fill="#fff" />
+          </g>
+        )}
+        {defeated ? (
           <>
-            <path d="M46 56 Q62 46 78 56" fill="none" stroke={ink} strokeWidth="5" strokeLinecap="round" />
-            <path d="M84 56 Q100 46 116 56" fill="none" stroke={ink} strokeWidth="5" strokeLinecap="round" />
-            <path d="M60 106 Q80 126 100 106 Z" fill="#ff7aa8" stroke={ink} strokeWidth="4" strokeLinejoin="round" />
-            <circle cx="46" cy="104" r="7" fill="#ff9ec4" opacity={0.8} />
-            <circle cx="114" cy="104" r="7" fill="#ff9ec4" opacity={0.8} />
+            <line x1="46" y1="56" x2="78" y2="56" stroke={ink} strokeWidth="5" strokeLinecap="round" />
+            <line x1="84" y1="56" x2="116" y2="56" stroke={ink} strokeWidth="5" strokeLinecap="round" />
+            <ellipse className="mx-glitch-o" cx="80" cy="112" rx="8" ry="9" fill={ink} />
           </>
         ) : (
           <>

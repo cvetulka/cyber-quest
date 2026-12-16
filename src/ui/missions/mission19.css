@@ -9,10 +9,15 @@
 .mx-m19-glitchwrap { width: 11em; }
 .mx-glitch { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 0 0.6em rgba(190, 80, 255, 0.7)); }
 .mx-glitch-body { animation: mx-glitch-jit 1.1s steps(1, end) infinite; transform-box: fill-box; }
-.mx-glitch-friendly .mx-glitch-body { animation: mx-bob 1.6s ease-in-out infinite; }
+.mx-glitch-defeated .mx-glitch-body { animation: mx-glitch-fade 1.8s steps(6, end) infinite; transform-origin: center; }
+.mx-glitch-defeated .mx-glitch-dizzy { animation: mx-glitch-spin 1.2s linear infinite; transform-box: fill-box; transform-origin: center; }
+.mx-glitch-defeated > rect { animation: mx-glitch-drift 1.8s ease-out infinite; }
+.mx-glitch-defeated > rect:nth-of-type(odd) { --dx: -22px; }
+.mx-glitch-defeated > rect:nth-of-type(even) { --dx: 24px; }
+.mx-glitch-o { animation: mx-glitch-wob 0.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 .mx-glitch-slice { animation: mx-glitch-slice 1.7s steps(1, end) infinite; }
 .mx-glitch-s2 { animation-delay: -0.6s; animation-duration: 2.3s; }
-.mx-glitch-friendly .mx-glitch-slice { display: none; }
+.mx-glitch-defeated .mx-glitch-slice { display: none; }
 .mx-glitch-pupils { animation: mx-glitch-look 3.2s ease-in-out infinite; }
 .mx-glitch-hit { animation: mx-glitch-flick 0.9s steps(1, end); }
 .mx-glitch-heal { filter: drop-shadow(0 0 0.9em rgba(120, 255, 140, 0.9)); }
@@ -30,4 +35,13 @@
 .mx-m19-hp-win { justify-content: center; }
 @media (max-width: 720px) {
   .mx-m19-arena, .mx-m19-victory { grid-template-columns: 1fr; }
+}
+
+@keyframes mx-glitch-fade { 0% { opacity: 1; transform: scale(1); } 40% { opacity: 0.55; } 55% { opacity: 1; } 75% { opacity: 0.4; transform: scale(0.94); } 100% { opacity: 0.85; transform: scale(0.96); } }
+@keyframes mx-glitch-spin { to { transform: rotate(360deg); } }
+@keyframes mx-glitch-drift { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(var(--dx, 20px), -34px); opacity: 0; } }
+@keyframes mx-glitch-wob { from { transform: scale(0.85); } to { transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) {
+  .mx-glitch-defeated .mx-glitch-body, .mx-glitch-defeated .mx-glitch-dizzy, .mx-glitch-defeated > rect, .mx-glitch-o { animation: none; }
+  .mx-glitch-defeated > rect { opacity: 0.5; }
 }

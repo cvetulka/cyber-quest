@@ -163,7 +163,7 @@ function Question({ q, order, index, results, onAnswer, onExpire, onNext }: Ques
   )
 }
 
-function Run({ onFinish, onRetry }: MissionProps & { onRetry: () => void }) {
+function Run({ onFinish }: MissionProps) {
   const gg = useG()
   const [questions] = useState(() => buildQuestions(gg))
   const [qOrder] = useState(() => shuffleIdx(TOTAL))
@@ -171,6 +171,8 @@ function Run({ onFinish, onRetry }: MissionProps & { onRetry: () => void }) {
   const [index, setIndex] = useState(0)
   const [results, setResults] = useState<(boolean | null)[]>(() => Array(TOTAL).fill(null))
   const [failedWhy, setFailedWhy] = useState<string | null>(null)
+  // a timeout retry resumes at the timed-out question: only its countdown restarts
+  const [attempt, setAttempt] = useState(0)
 
   const qi = qOrder[index]
 
@@ -183,14 +185,21 @@ function Run({ onFinish, onRetry }: MissionProps & { onRetry: () => void }) {
           sub="Бързи въпроси за пароли и кодове — имаш 15 секунди за всеки."
           extra={<TimerPill left={0} off />}
         />
-        <MissionFailed lesson={failedWhy} tip={BEFORE} onRetry={onRetry} />
+        <MissionFailed
+          lesson={failedWhy}
+          tip={BEFORE}
+          onRetry={() => {
+            setFailedWhy(null)
+            setAttempt((a) => a + 1)
+          }}
+        />
       </>
     )
   }
 
   return (
     <Question
-      key={index}
+      key={`${index}:${attempt}`}
       q={questions[qi]}
       order={optOrders[qi]}
       index={index}
@@ -206,8 +215,7 @@ function Run({ onFinish, onRetry }: MissionProps & { onRetry: () => void }) {
 }
 
 export default function Mission17({ onFinish }: MissionProps) {
-  const [run, setRun] = useState(0)
   const fin = useRef(onFinish)
   fin.current = onFinish
-  return <Run key={run} onFinish={(p) => fin.current(p)} onRetry={() => setRun((r) => r + 1)} />
+  return <Run onFinish={(p) => fin.current(p)} />
 }

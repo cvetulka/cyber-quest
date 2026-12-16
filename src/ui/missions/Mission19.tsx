@@ -198,14 +198,14 @@ export default function Mission19({ onFinish }: MissionProps) {
         <Confetti />
         <div className="mx-m19-victory">
           <div className="mx-m19-glitchwrap">
-            <Glitch mood="friendly" />
+            <Glitch mood="defeated" />
           </div>
           <div className="mx-m19-vspeech" style={SPEECH}>
-            {gg('Добре де, ти си истински кибер герой!', 'Добре де, ти си истинска кибер героиня!')}
+            {gg('Ох-ох! Пикселите ми се разпиляват! Ти си истински кибер герой! ✨', 'Ох-ох! Пикселите ми се разпиляват! Ти си истинска кибер героиня! ✨')}
           </div>
         </div>
         <HpBar hp={0} extra="mx-m19-hp-win" />
-        <RobotTip>Победихме! Глич вече е наш приятел. Помни всичко, на което се научи, и помагай и на другите.</RobotTip>
+        <RobotTip>Победихме! Глич се разпадна на безобидни пикселчета и мрежата е в безопасност. Помни всичко, на което се научи, и помагай и на другите.</RobotTip>
         <div className="mx-actions" style={{ justifyContent: 'center' }}>
           <button type="button" className="mx-btn mx-btn-gold" onClick={finish} ref={focusNoScroll}>
             Към наградите

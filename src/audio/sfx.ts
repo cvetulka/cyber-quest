@@ -14,6 +14,7 @@ export type SfxName =
   | 'fanfare'
   | 'glitchHit'
   | 'glitchHeal'
+  | 'glitchPop'
   | 'poof'
   | 'tap'
   | 'toast'
@@ -96,6 +97,17 @@ const DEFS: Record<SfxName, Def> = {
   },
   glitchHit: { gain: 0.8, steps: [{ at: 0, p: { v: 0.6, f: 700, s: 0.03, r: 0.18, sh: 1, sl: -5, d: 0.04 } }, { at: 90, p: { v: 0.5, f: 420, s: 0.03, r: 0.2, sh: 1, sl: -2, fl: -2500 } }] },
   glitchHeal: { gain: 0.8, steps: [{ at: 0, p: { v: 0.6, f: 240, a: 0.02, s: 0.1, r: 0.3, sl: 1.5, tr: 0.35, rt: 0.08, fl: -2000 } }] },
+  glitchPop: {
+    gain: 0.8,
+    steps: [
+      { at: 0, p: { v: 0.5, rnd: 0.1, f: 520, s: 0.03, r: 0.16, sh: 4, sl: -1.5, fl: -1800 } },
+      { at: 40, p: { v: 0.5, f: 260, s: 0.04, r: 0.12, sl: 6, pj: 180, pjt: 0.4 } },
+      { at: 120, p: bell(C6, 0.5, 0.03, 0.2) },
+      { at: 200, p: bell(G5, 0.42, 0.03, 0.22) },
+      { at: 280, p: bell(E5, 0.34, 0.03, 0.25) },
+      { at: 360, p: bell(C5, 0.26, 0.04, 0.3) },
+    ],
+  },
   poof: { gain: 0.7, steps: [{ at: 0, p: { v: 0.5, f: 380, s: 0.02, r: 0.14, sh: 4, sl: -1, fl: -1200 } }, { at: 30, p: { v: 0.35, f: 520, s: 0.01, r: 0.12, sl: -2.5 } }] },
   tap: { gain: 0.7, steps: [{ at: 0, p: { v: 0.6, f: 620, s: 0.008, r: 0.06, sh: 1, sl: -2 } }] },
   toast: { gain: 0.7, steps: [{ at: 0, p: bell(E5, 0.5, 0.02, 0.15) }, { at: 90, p: bell(G5, 0.5, 0.03, 0.22) }] },
