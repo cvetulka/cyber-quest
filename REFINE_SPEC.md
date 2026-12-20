@@ -2,7 +2,7 @@
 
 **Purpose of this document set:** describe the game completely enough that it can be **re-written from scratch without the code**.
 This file is the master: product, rules, structure and an index. The exact details (coordinates, colours, timings, every Bulgarian text) live in `docs/spec/`.
-Derived from `spec.md` (original, AI-written, Bulgarian) + `reference/*.png` mockups + decisions made with the product owner. **Where they differ, this document set wins over `spec.md`.**
+Derived from `spec.md` (original, AI-written, Bulgarian) + `reference/*.png` mockups (mockups removed from the repo — see THIRD_PARTY_LICENSES.md) + decisions made with the product owner. **Where they differ, this document set wins over `spec.md`.**
 
 | # | Document | Content |
 |---|---|---|
@@ -15,7 +15,7 @@ Derived from `spec.md` (original, AI-written, Bulgarian) + `reference/*.png` moc
 | 05a | `docs/spec/05a-missions-1-10.md` | missions 1–10, full content and logic |
 | 05b | `docs/spec/05b-missions-11-19.md` | missions 11–19 + certificate, full content and logic |
 | 90 | `docs/spec/90-history.md` | verbatim development history: step plan, original stage proposals, owner quotes, review log |
-| — | `ASSET_CREDITS.md` | every third-party asset with source, license and attribution |
+| — | `THIRD_PARTY_LICENSES.md` | every third-party asset and npm dependency with source, license and attribution |
 | — | `SHOWCASE.md` | showcase mode (automated promo-video tour): URL parameters, step table, control API `window.__showcase`, capture recipe, checks |
 
 ---
@@ -78,7 +78,7 @@ The **lobby** shows 6 portals in an arc. Stage 1 is always unlocked; stage N unl
 
 ## 6. Visual direction
 - **Look:** bright, warm, kid-friendly **stylized-textured** 3D (not flat low-poly). CC0 PBR textures (Poly Haven) tinted warm and bright; HDRI sky and environment lighting; soft shadows; ambient occlusion (N8AO); bloom on glowing elements; bevelled/rounded procedural geometry; instanced swaying grass; procedural trees and houses. Realistic **Poly Haven props** (lamps, benches, barrels, crates, planters, lanterns, rocks, fire pits) are mixed in. The owner rejected flat KayKit scenery as a step back.
-- **Reference mockups** (`reference/`): `lobby.png` (lobby target), `academy.png` (stage 1), `mission3_npc.png` (M3 UI), `hub_alt.png` (stage 2 town style).
+- **Reference mockups** (`reference/`): `lobby.png` (lobby target), `academy.png` (stage 1), `mission3_npc.png` (M3 UI), `hub_alt.png` (stage 2 town style). (mockups removed from the repo — see THIRD_PARTY_LICENSES.md)
 - **Unique procedural pieces** (built in code, not from packs): portals, mission stations (pedestal + glowing ring + hologram symbol + sign), academy facade and shield emblem, castle backdrops, vault, Ferris wheel and wheel of fortune, lighthouse, piers and boats, the robot, Глич, and both player characters.
 - Details: 01 (materials, lighting), 02a/02b (each scene), 03 (characters).
 
@@ -111,7 +111,7 @@ Everything the game needs at runtime is **committed** in `public/assets/` (textu
 1. `npm install` (dev deps: @gltf-transform/*, meshoptimizer, sharp).
 2. `npm run assets:fetch` clones the KayKit character pack and downloads the Poly Haven props (1k glTF) into `assets_raw/`. It skips anything already there. Needs network access to github.com and api.polyhaven.com / dl.polyhaven.org.
 3. `npm run assets:build` runs `scripts/build-models.mjs`: weld, simplify (≤15k triangles, plants ≤20k), 512 px WebP textures, meshopt compression, 1 .glb per model. It keeps 5 animations on the NPC (Idle, Unarmed_Idle, Interact, Walking_A, Cheer) and drops its weapons.
-4. Commit the changed files in `public/assets/models/` and update `ASSET_CREDITS.md` + `src/data/modelCredits.ts` for any added or removed model.
+4. Commit the changed files in `public/assets/models/` and update `THIRD_PARTY_LICENSES.md` for any added or removed model.
 
 **Adding a Poly Haven prop:** check the exact name in `https://api.polyhaven.com/assets?t=models`, add it to `scripts/polyhaven-list.mjs`, run steps 2–3, then use it via `src/game/models.tsx`. Never use Poly Haven trees (60–200 MB each).
 **Network note:** kenney.nl, quaternius.com, itch.io, opengameart.org are blocked by the corporate proxy where this was built. Poly Haven, GitHub, npm and jsDelivr work.
