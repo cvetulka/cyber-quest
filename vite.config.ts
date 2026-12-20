@@ -1,11 +1,12 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { serviceWorkerPlugin } from './scripts/pwa-build.mjs'
 
 const nm = (names: string) => new RegExp(`node_modules[\\\\/](?:${names})[\\\\/]`)
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), serviceWorkerPlugin()],
   build: {
     rolldownOptions: {
       output: {
