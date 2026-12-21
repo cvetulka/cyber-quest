@@ -4,7 +4,7 @@ import { useFinale } from './finale'
 
 export type SceneId = 'lobby' | 'academy' | 'messages' | 'privacy' | 'scams' | 'browsing' | 'final'
 export type MissionId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19
-export type ModalId = 'settings' | 'confirmReset' | 'hero' | null
+export type ModalId = 'settings' | 'confirmReset' | 'hero' | 'about' | null
 
 export interface Toast {
   id: number

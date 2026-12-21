@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, extname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parseLicenseAudit } from './license-audit.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DOC = 'THIRD_PARTY_LICENSES.md'
@@ -90,6 +91,16 @@ if (existsSync(join(root, 'LICENSE')) || existsSync(join(root, 'LICENSE.md'))) {
   console.log('WARN license: a project LICENSE file exists (owner choice, not checked)')
 } else {
   ok('license', 'no project LICENSE chosen (owner action required)')
+}
+
+// 6. the About tables parse (same parser as the build's virtual:license-audit module)
+if (doc !== null) {
+  try {
+    const { assets, npm } = parseLicenseAudit(doc)
+    ok('audit-tables', `${assets.length} assets, ${npm.length} npm packages parsed`)
+  } catch (err) {
+    fail('audit-tables', err.message)
+  }
 }
 
 process.exit(failed ? 1 : 0)
