@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "assets:fetch": "node scripts/fetch-kaykit.mjs && node scripts/fetch-polyhaven.mjs",
     "assets:build": "node scripts/build-models.mjs",
-    "assets:optimize": "node scripts/optimize-textures.mjs"
+    "assets:optimize": "node scripts/optimize-textures.mjs",
+    "licenses:check": "node scripts/check-licenses.mjs"
   },
   "dependencies": {
     "@fontsource/nunito": "^5.3.1",

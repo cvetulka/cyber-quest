@@ -262,7 +262,7 @@ Lobby view: centre (0,0), radius `WORLD_R 21` m. Draw order: terrace/wall band =
 ## 2. ACADEMY (scene `academy`) — "Академия на паролите" (stage 1)
 
 ### 2.1 Concept
-A paved courtyard in front of a large blue-roofed academy building (facade at the back, −Z, with a glowing arched doorway, a big sign and a shield-and-padlock emblem), wooden fences left/right, four holographic mission pedestals in a zig-zag arc, a hooded "scammer" NPC (mission 3), the robot, an exit portal in the right fence, a back-to-lobby gate in front (+Z), a castle far behind, and village houses and a forest ring outside. Reference: `reference/academy.png`.
+A paved courtyard in front of a large blue-roofed academy building (facade at the back, −Z, with a glowing arched doorway, a big sign and a shield-and-padlock emblem), wooden fences left/right, four holographic mission pedestals in a zig-zag arc, a hooded "scammer" NPC (mission 3), the robot, an exit portal in the right fence, a back-to-lobby gate in front (+Z), a castle far behind, and village houses and a forest ring outside. Reference: `reference/academy.png` (mockups removed from the repo — see THIRD_PARTY_LICENSES.md).
 
 ### 2.2 Dimensions, walkable area, spawn (`data/academyLayout.ts`)
 - Courtyard `COURT = {x0:−14, x1:14, z0:−12, z1:11}`; paved slab x −14…14, z −12.7…12.0, height `COURT_Y = 0.1`. Fence line `FENCE_X = 13.6`.
@@ -369,7 +369,7 @@ View: centre (0, −0.5), radius 18 m. Paved rect (fill `#d9c3a1`, stroke `#a58a
 ## 3. MESSAGES TOWN (scene `messages`) — "Свят на съобщенията" (stage 2)
 
 ### 3.1 Concept
-Purple-accent cosy town square (visual reference `reference/hub_alt.png`), 40 × 34 m, fenced. A winding stepping-stone path runs from the spawn (front, +Z) past a round paved square with a shield inlay to a **non-enterable castle gate** («Сигурен интернет») at the back, with the big castle behind. Four houses, a **post office** with a big **mailbox** (M5), a striped **market stall "игри"** with the friendly stranger **Геймър** (M6), and a **notice board** (M4) — plus **4 hidden glowing message scrolls** to collect for M4. Back-to-lobby gate at the front, exit portal in the right fence. Spacing rule: stations ≥ 9 m apart and ≥ 8 m from spawn.
+Purple-accent cosy town square (visual reference `reference/hub_alt.png` (mockups removed from the repo — see THIRD_PARTY_LICENSES.md)), 40 × 34 m, fenced. A winding stepping-stone path runs from the spawn (front, +Z) past a round paved square with a shield inlay to a **non-enterable castle gate** («Сигурен интернет») at the back, with the big castle behind. Four houses, a **post office** with a big **mailbox** (M5), a striped **market stall "игри"** with the friendly stranger **Геймър** (M6), and a **notice board** (M4) — plus **4 hidden glowing message scrolls** to collect for M4. Back-to-lobby gate at the front, exit portal in the right fence. Spacing rule: stations ≥ 9 m apart and ≥ 8 m from spawn.
 
 ### 3.2 Dimensions, bounds, spawn (`data/messagesLayout.ts`)
 - Fence rectangle: `FENCE_X = 20`, `FENCE_Z0 = −18.4`, `FENCE_Z1 = 15.6` (40 × 34 m). Walk box: `|x| ≤ 19.4`, `−16.9 ≤ z ≤ 14.4` (minus margin). `groundHeight` 0. Camera clamp x ±20.6, z ∈ [−17.6, 14.9].

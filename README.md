@@ -106,13 +106,17 @@ Optimized assets are committed, so these scripts are only needed to regenerate t
 
 ## Promo
 
-- [docs/promo/](docs/promo/) — promo video, subtitles and presentation
+- [docs/promo/](docs/promo/) — the promo video, subtitles and presentation were removed until their provenance and licenses are confirmed (see the README there)
 
 ## Docs
 
 - [docs/spec/](docs/spec/)
 - [REFINE_SPEC.md](REFINE_SPEC.md)
 - [SHOWCASE.md](SHOWCASE.md)
-- [ASSET_CREDITS.md](ASSET_CREDITS.md)
+- [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) — licenses and credits for all third-party components (`ASSET_CREDITS.md` points here)
+
+## License
+
+The project license has not been chosen yet. Third-party components: see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). `npm run licenses:check` verifies that every asset is credited and that the build ships the notices.
 
 There are no automated tests, by design.

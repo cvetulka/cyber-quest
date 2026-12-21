@@ -66,7 +66,7 @@ From `package.json` (all versions are caret ranges; the installed versions in `n
 
 ```
 index.html, vite.config.ts, tsconfig.json, package.json
-REFINE_SPEC.md (living product spec), spec.md (original), ASSET_CREDITS.md, README.md,
+REFINE_SPEC.md (living product spec), spec.md (original), THIRD_PARTY_LICENSES.md, README.md,
 SHOWCASE.md (showcase mode: URL parameters, step table, control API, capture recipe)
 public/assets/
   hdri/      kloofendal_48d_partly_cloudy_puresky_1k.hdr (1.4 MB, lighting), ..._2k.jpg (190 KB, visible sky, LDR sRGB)
@@ -78,12 +78,12 @@ public/assets/
 scripts/     fetch-kaykit.mjs, fetch-polyhaven.mjs, polyhaven-list.mjs, build-models.mjs, optimize-textures.mjs
 tools/shot.mjs   Playwright smoke screenshots (start / walk W / mouse orbit) at 1600x900, SwiftShader
 tools/showcase-check.mjs   Playwright end-to-end check of showcase mode against a running dev server (section 18.1)
-reference/   mockup PNGs (lobby.png = THE lobby target, academy.png, mission3_npc.png, hub_alt.png)
+reference/   mockup PNGs (lobby.png = THE lobby target, academy.png, mission3_npc.png, hub_alt.png) (mockups removed from the repo — see THIRD_PARTY_LICENSES.md)
 src/
   main.tsx, App.tsx, index.css, vite-env.d.ts
   state/     progress.ts, ui.ts, profile.ts  (zustand stores)
   data/      layout.ts (lobby + World type), stages.ts, <stage>Layout.ts (coordinates per scene),
-             phDecor.ts / phStages.ts (Poly Haven decor placements), scenery.ts (grass/flower/tree scatter), modelCredits.ts
+             phDecor.ts / phStages.ts (Poly Haven decor placements), scenery.ts (grass/flower/tree scatter)
   scenes/    LobbyScene, AcademyScene, MessagesScene, PrivacyScene, ScamsScene, BrowsingScene, FinalScene  (one per SceneId)
   game/      3D building blocks: Player, Character, PlayerHead, CameraController, cameraRig, interaction, runtime, math,
              materials, geo, shapes, tint, glowTextures, onTop, models, phProps, props, structures, Portal, Station,
@@ -911,6 +911,6 @@ All reads/writes are wrapped in try/catch; the game works fully in memory if sto
 14. `MissionHost` + `shared.tsx` widgets + `ResultScreen` (stars, rewards, stage celebration texts, certificate hand-off), dev shortcuts (Shift/Alt digits), Escape/X to close.
 15. Audio engine: shared context, ZzFX SFX set (17 names), music per scene (bpm/scale table), settings persistence, mission-feedback MutationObserver, autoplay unlock, music ducking to 50 % in missions.
 16. Performance pass: instancing for scatter, merged geometry for props, cached builders, per-scene preload, check ~100 draw calls in the lobby and no frame hitches on scene switch.
-17. Model pipeline scripts (`fetch-polyhaven`, `build-models`, `polyhaven-list`, `fetch-kaykit`) and `ASSET_CREDITS.md` / `modelCredits.ts` upkeep.
+17. Model pipeline scripts (`fetch-polyhaven`, `build-models`, `polyhaven-list`, `fetch-kaykit`) and `THIRD_PARTY_LICENSES.md` upkeep.
 18. Verify with `tools/shot.mjs`-style Playwright screenshots, then manually on a real GPU (movement, E interaction, audio).
 19. Showcase mode (section 18.1 and `SHOWCASE.md`): `src/showcase/boot.ts` as the first import of `main.tsx`, the lazy autopilot, the `data-showcase-*` markers, `sceneNonce`, `runtime.cameraYaw`, `hasInteractable`; vitest unit tests (`npm test`) and `tools/showcase-check.mjs`.
