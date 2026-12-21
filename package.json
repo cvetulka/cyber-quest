@@ -10,6 +10,8 @@
     "assets:fetch": "node scripts/fetch-kaykit.mjs && node scripts/fetch-polyhaven.mjs",
     "assets:build": "node scripts/build-models.mjs",
     "assets:optimize": "node scripts/optimize-textures.mjs",
+    "icons:build": "node scripts/generate-icons.mjs",
+    "test": "node --test tests/pwa/*.test.mjs",
     "licenses:check": "node scripts/check-licenses.mjs"
   },
   "dependencies": {

@@ -104,6 +104,33 @@ Optimized assets are committed, so these scripts are only needed to regenerate t
 - Device pixel ratio is capped (`dpr` 1–1.75)
 - Render quality adapts to the device
 
+## Install as an app (PWA)
+
+The game ships a web app manifest, icons and a service worker, so it can be added to a phone's home screen and started offline after one online visit. The app shell (code, styles, fonts) is precached; models, textures and icons under `/assets/` are cached as they are used, so a scene not yet opened needs a connection the first time.
+
+- **HTTPS:** a service worker needs a secure context. Serve the deployed game over HTTPS (`localhost` counts as secure).
+- **Hosting:** serve `sw.js` with `Cache-Control: no-cache` (or a short max-age) so updates are detected. `start_url` and `scope` are relative, but the game's own `/assets/` URLs currently assume the site root, so subpath hosting is not supported yet.
+- **Local test:** `npm run build && npm run preview`, open `http://localhost:4173`. In DevTools, Application shows the Manifest and Service Workers; use Network → Offline and reload.
+- **Updates:** after a deploy, the new version is used the next time the app is fully closed and reopened. A running session is never switched mid-play.
+- **Icons:** `npm run icons:build` regenerates them. They are original artwork with no third-party license.
+- **Tests:** `npm test`.
+
+Manual checklist:
+
+- Android Chrome:
+  1. Open the HTTPS URL.
+  2. Choose ⋮ → "Install app" / "Add to Home screen".
+  3. The icon is the shield and Q, and is not cropped.
+  4. It launches without a URL bar, and the splash is navy.
+  5. Airplane mode, then relaunch: the start screen appears.
+- iOS Safari:
+  1. Open the HTTPS URL.
+  2. Choose Share → "Add to Home Screen". The title reads "Cyber Quest" and the icon has no black corners.
+  3. It launches full-screen, and the HUD is not under the notch or status bar.
+  4. Airplane mode, then relaunch: the start screen appears.
+  5. Progress persists between launches.
+  6. iOS keeps a separate storage for the home-screen app, so progress from Safari does not carry over.
+
 ## Promo
 
 - [docs/promo/](docs/promo/) — the promo video, subtitles and presentation were removed until their provenance and licenses are confirmed (see the README there)

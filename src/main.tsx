@@ -20,3 +20,4 @@ createRoot(document.getElementById('root')!).render(
 
 if (import.meta.env.DEV) void import('./dev/shortcuts').then((m) => m.installDevShortcuts())
 if (SHOWCASE) void import('./showcase/autopilot').then((m) => m.startShowcase(SHOWCASE_PARAMS))
+if (import.meta.env.PROD && !SHOWCASE) void import('./pwa/registerServiceWorker').then((m) => m.registerServiceWorker())
