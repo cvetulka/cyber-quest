@@ -2,11 +2,12 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { serviceWorkerPlugin } from './scripts/pwa-build.mjs'
+import { thirdPartyLicenses } from './scripts/third-party-licenses-plugin.ts'
 
 const nm = (names: string) => new RegExp(`node_modules[\\\\/](?:${names})[\\\\/]`)
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), serviceWorkerPlugin()],
+  plugins: [react(), tailwindcss(), thirdPartyLicenses(), serviceWorkerPlugin()],
   build: {
     rolldownOptions: {
       output: {
