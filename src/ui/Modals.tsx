@@ -115,19 +115,13 @@ export function SettingsModal() {
         <Btn tone="red" onClick={() => openModal('confirmReset')}>
           Нулирай прогреса
         </Btn>
+        <Btn tone="ghost" onClick={() => openModal('about')}>
+          За играта и лицензи
+        </Btn>
         <Btn autoFocus onClick={() => closeModal()}>
           Затвори
         </Btn>
       </div>
-      {/* Emitted by scripts/third-party-licenses-plugin.ts at build time, so it 404s under `vite dev`. */}
-      <a
-        href={`${import.meta.env.BASE_URL}third-party-licenses.txt`}
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{ display: 'block', marginTop: '.8em', textAlign: 'center', fontSize: '.8em', color: '#cfe3ff' }}
-      >
-        Лицензи и благодарности
-      </a>
     </Backdrop>
   )
 }
