@@ -11,8 +11,15 @@ import '@fontsource/nunito/cyrillic-800.css'
 import '@fontsource/nunito/cyrillic-900.css'
 import './index.css'
 import App from './App'
+import { showSplashError } from './ui/splash'
 
-createRoot(document.getElementById('root')!).render(
+// an error React cannot recover from leaves no UI: show the static splash's error card with a retry instead
+const showFatal = (error: unknown) => {
+  console.error('[cq] fatal', error)
+  showSplashError()
+}
+
+createRoot(document.getElementById('root')!, { onUncaughtError: showFatal }).render(
   <StrictMode>
     <App />
   </StrictMode>,

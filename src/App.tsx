@@ -10,10 +10,11 @@ import { useUI } from './state/ui'
 import { initAudio } from './audio'
 import Hud from './ui/Hud'
 import StartScreen from './ui/StartScreen'
+import LoadErrorBoundary from './ui/LoadErrorBoundary'
 import LoadingOverlay, { SceneMounted } from './ui/LoadingOverlay'
 
 // start fetching the first scene's code right away (in parallel with the vendor chunks and textures)
-void SCENE_DEFS[useUI.getState().scene].load()
+void SCENE_DEFS[useUI.getState().scene].load().catch(() => {})
 
 export default function App() {
   const scene = useUI((s) => s.scene)
@@ -27,25 +28,27 @@ export default function App() {
   const Scene = SCENES[scene]
   return (
     <div className="fixed inset-0">
-      <Canvas
-        shadows="percentage"
-        dpr={[1, 1.75]}
-        camera={{ fov: 52, near: 0.3, far: 600, position: [0, 2.5, 5.6] }}
-        gl={{ antialias: false, toneMapping: NoToneMapping, powerPreference: 'high-performance' }}
-      >
-        <AdaptiveQuality />
-        <Suspense fallback={<LoadingFlag />}>
-          <MaterialsProvider>
-            <Lighting />
-            <Suspense fallback={<LoadingFlag />}>
-              <Scene key={`scene:${scene}:${sceneNonce}`} />
-              <SceneMounted key={`mounted:${scene}:${sceneNonce}`} />
-              <ShaderWarmup key={`warm:${scene}:${sceneNonce}`} />
-            </Suspense>
-            <PostFx />
-          </MaterialsProvider>
-        </Suspense>
-      </Canvas>
+      <LoadErrorBoundary>
+        <Canvas
+          shadows="percentage"
+          dpr={[1, 1.75]}
+          camera={{ fov: 52, near: 0.3, far: 600, position: [0, 2.5, 5.6] }}
+          gl={{ antialias: false, toneMapping: NoToneMapping, powerPreference: 'high-performance' }}
+        >
+          <AdaptiveQuality />
+          <Suspense fallback={<LoadingFlag />}>
+            <MaterialsProvider>
+              <Lighting />
+              <Suspense fallback={<LoadingFlag />}>
+                <Scene key={`scene:${scene}:${sceneNonce}`} />
+                <SceneMounted key={`mounted:${scene}:${sceneNonce}`} />
+                <ShaderWarmup key={`warm:${scene}:${sceneNonce}`} />
+              </Suspense>
+              <PostFx />
+            </MaterialsProvider>
+          </Suspense>
+        </Canvas>
+      </LoadErrorBoundary>
       <Hud />
       <StartScreen />
       {/* host for the hero-picker canvas: above the StartScreen (60), below the loading overlay (90) */}
