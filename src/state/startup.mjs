@@ -1,77 +1,88 @@
 // Pure state machine for the startup loading screen. No imports, no DOM: importable by `node --test` and by TS.
+// The intro (run, finale, credit) always plays to its end; only `script end` leaves it. Real load state only
+// decides when the fade may happen (hold -> fade) and the error / stall state.
 export const STALL_MS = 20000
-export const REWARD_MS = 2200
-export const FADE_MS = 300
+export const FADE_MS = 400
 
 export const STRINGS = {
   loading: 'Зареждане…',
+  status: 'Зареждане',
   ready: 'Играта е готова',
-  rewardTitle: 'Награда: Worca',
   credit: 'Създадено с Worca',
+  creditUrl: 'www.worca.dev',
+  creditHref: 'https://worca.dev/',
   errorTitle: 'Опа! Играта не се зареди.',
   errorFailed: 'Провери връзката с интернет и опитай отново.',
   errorStalled: 'Зареждането отнема твърде дълго. Провери връзката с интернет и опитай отново.',
   retry: 'Опитай отново',
 }
 
+const INTRO = ['run', 'finale', 'credit']
+
 export function initialStartup(now) {
-  return { phase: 'loading', isLoading: true, rewardPlayed: false, lastProgressAt: now, rewardEndsAt: null, fail: null }
+  return { phase: 'run', isLoading: true, introPlayed: false, lastProgressAt: now, fadeEndsAt: null, fail: null }
+}
+
+function toFade(s, now) {
+  return { ...s, isLoading: false, phase: 'fade', fadeEndsAt: now + FADE_MS }
 }
 
 export function startupReducer(s, e) {
   if (s.phase === 'error') return s
-  if (e.type === 'fail') return { ...s, phase: 'error', fail: e.kind, rewardEndsAt: null }
-  switch (s.phase) {
-    case 'loading':
-      if (e.type === 'progress') return { ...s, lastProgressAt: e.now }
-      if (e.type === 'loading') {
-        if (e.loading) return s.isLoading ? s : { ...s, isLoading: true }
-        return s.rewardPlayed
-          ? { ...s, isLoading: false, phase: 'hidden' }
-          : { ...s, isLoading: false, phase: 'reward', rewardEndsAt: e.now + REWARD_MS }
-      }
-      if (e.type === 'tick' && e.now - s.lastProgressAt >= STALL_MS) return { ...s, phase: 'error', fail: 'stalled' }
+  if (e.type === 'fail') return { ...s, phase: 'error', fail: e.kind, fadeEndsAt: null }
+  const p = s.phase
+  switch (e.type) {
+    case 'loading': {
+      if (p === 'hidden') return e.loading ? { ...s, phase: 'loading', isLoading: true, lastProgressAt: e.now } : s
+      if (p === 'hold' || p === 'loading') return e.loading ? (s.isLoading ? s : { ...s, isLoading: true }) : toFade(s, e.now)
+      return s.isLoading === e.loading ? s : { ...s, isLoading: e.loading }
+    }
+    case 'script': {
+      if (e.phase === 'finale') return p === 'run' ? { ...s, phase: 'finale' } : s
+      if (e.phase === 'credit') return p === 'finale' ? { ...s, phase: 'credit' } : s
+      if (e.phase === 'end' && INTRO.includes(p)) return s.isLoading ? { ...s, phase: 'hold' } : toFade(s, e.now)
       return s
-    case 'reward':
-      if (e.type === 'loading') return s.isLoading === e.loading ? s : { ...s, isLoading: e.loading }
-      if (e.type === 'tick' && e.now >= s.rewardEndsAt) {
-        const done = { ...s, rewardPlayed: true, rewardEndsAt: null }
+    }
+    case 'progress':
+      if (p === 'hidden' || p === 'fade') return s
+      return s.lastProgressAt === e.now ? s : { ...s, lastProgressAt: e.now }
+    case 'tick': {
+      if (p === 'fade') {
+        if (e.now < s.fadeEndsAt) return s
+        const done = { ...s, introPlayed: true, fadeEndsAt: null }
         return s.isLoading ? { ...done, phase: 'loading', lastProgressAt: e.now } : { ...done, phase: 'hidden' }
       }
+      if (s.isLoading && p !== 'hidden' && e.now - s.lastProgressAt >= STALL_MS) return { ...s, phase: 'error', fail: 'stalled' }
       return s
-    case 'hidden':
-      if (e.type === 'loading' && e.loading) return { ...s, phase: 'loading', isLoading: true, lastProgressAt: e.now }
-      return s
+    }
     default:
       return s
   }
 }
 
 export function nextDeadline(s) {
-  if (s.phase === 'loading') return s.lastProgressAt + STALL_MS
-  if (s.phase === 'reward') return s.rewardEndsAt
+  if (s.phase === 'fade') return s.fadeEndsAt
+  if (s.isLoading && (INTRO.includes(s.phase) || s.phase === 'hold' || s.phase === 'loading')) return s.lastProgressAt + STALL_MS
   return null
 }
 
-export function rewardPlan(reducedMotion) {
-  return { totalMs: REWARD_MS, burst: !reducedMotion, bob: !reducedMotion }
-}
-
 export function statusText(s) {
-  if (s.phase === 'loading') return STRINGS.loading
   if (s.phase === 'error') return `${STRINGS.errorTitle} ${s.fail === 'stalled' ? STRINGS.errorStalled : STRINGS.errorFailed}`
-  return STRINGS.ready
+  if (s.phase === 'fade' || s.phase === 'hidden') return STRINGS.ready
+  return STRINGS.status
 }
 
 export function isStartupCovering(s) {
-  return (s.phase === 'loading' || s.phase === 'reward') && !s.rewardPlayed
+  return s.phase === 'run' || s.phase === 'finale' || s.phase === 'credit' || s.phase === 'hold'
 }
 
-export function shouldSwallowKey(s, k) {
-  if (!isStartupCovering(s)) return false
-  if (k.ctrlKey || k.metaKey || k.altKey) return false
-  if (k.key === 'Tab' || /^F([1-9]|1[0-2])$/.test(k.key)) return false
-  return true
+/** 'pass': the game may see the key. 'stop': only stop propagation (the focused loader link keeps its native Enter). 'swallow': block. */
+export function keyAction(s, k) {
+  if (!isStartupCovering(s)) return 'pass'
+  if (k.ctrlKey || k.metaKey || k.altKey) return 'pass'
+  if (k.key === 'Tab' || /^F([1-9]|1[0-2])$/.test(k.key)) return 'pass'
+  if (k.inLoader) return 'stop'
+  return 'swallow'
 }
 
 export function sessionPct(cur, base, prevBest) {

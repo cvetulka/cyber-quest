@@ -14,41 +14,51 @@
     <meta name="description" content="Приключенска игра, в която децата учат как да са в безопасност онлайн." />
     <title>Cyber Quest</title>
     <style>
-      #cq-splash { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; font-family: 'Nunito', system-ui, sans-serif; font-weight: 800; font-size: clamp(10px, min(0.95vw, 1.75vh), 17px); color: #fff; user-select: none; -webkit-user-select: none; background: radial-gradient(ellipse at 50% 38%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, #5db4ff 0%, #8ec9ff 55%, #c4def2 100%); }
+      /* static first frame of the loader scene: same class names and geometry tokens as src/ui/loader/intro.css */
+      #cq-splash { --font: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --base-fs: clamp(10px, min(0.95vw, 1.75vh), 17px); --sky-bg: radial-gradient(ellipse at 50% 38%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, #5db4ff 0%, #8ec9ff 55%, #c4def2 100%); --scene-sky: linear-gradient(180deg, #8fd0ff 0%, #bfe3ff 60%, #e2f2ff 100%); --ink: #14224a; --grad-navy: linear-gradient(180deg, #2a4378 0%, #1a2c57 55%, #14224a 100%); --gold-edge: #e7b94a; --grad-gold: linear-gradient(180deg, #fff0a8 0%, #ffc83d 55%, #f0961c 100%); --track: rgba(14, 26, 58, 0.78); --track-edge: rgba(120, 190, 255, 0.6); --grad-bar: linear-gradient(180deg, #7fe0ff 0%, #2d9bff 55%, #1a6df0 100%); --focus: #8fd6ff; --sp-2: 0.5em; --sp-3: 0.8em; --sp-4: 1.2em; --r-md: 0.9em; --r-lg: 1.6em; --bw-ui: 0.16em; --bw-track: 0.14em; position: fixed; inset: 0; z-index: 95; container-type: size; overflow: hidden; font-family: var(--font); font-weight: 800; font-size: var(--base-fs); color: #fff; user-select: none; -webkit-user-select: none; background: var(--sky-bg); }
       #cq-splash[hidden], #cq-splash[data-state='handed'] { display: none; }
-      #cq-splash * { box-sizing: border-box; }
-      #cq-splash p { margin: 0; }
-      .cq-s-box { display: flex; flex-direction: column; align-items: center; gap: 1.1em; padding: 0 1em; }
-      .cq-s-banner { padding: 0.35em 1.6em; background: linear-gradient(180deg, #2a4378 0%, #1a2c57 55%, #14224a 100%); border: 0.16em solid #e7b94a; border-radius: 0.9em; box-shadow: 0 0 1.2em rgba(255, 200, 80, 0.35), 0 0.4em 0.9em rgba(0, 0, 0, 0.4); }
-      .cq-s-title { display: block; font-size: 3em; line-height: 1.1; font-weight: 900; background: linear-gradient(180deg, #fff0a8 0%, #ffc83d 55%, #f0961c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-      .cq-s-robot { width: 5.2em; height: 5.2em; animation: cq-s-bob 1.1s ease-in-out infinite; }
-      .cq-s-bar { width: min(24em, 72vw); height: 1.3em; padding: 0.18em; overflow: hidden; background: rgba(14, 26, 58, 0.78); border: 0.14em solid rgba(120, 190, 255, 0.6); border-radius: 999px; }
-      .cq-s-fill { width: 35%; height: 100%; border-radius: 999px; background: linear-gradient(180deg, #7fe0ff 0%, #2d9bff 55%, #1a6df0 100%); animation: cq-s-slide 1.2s ease-in-out infinite; }
-      .cq-s-text { font-size: 1.35em; text-shadow: 0 0.08em 0.15em rgba(0, 10, 40, 0.6); }
-      .cq-s-error { display: none; flex-direction: column; align-items: center; gap: 0.8em; padding: 1.2em 1.6em; max-width: min(26em, 90vw); text-align: center; background: rgba(14, 26, 58, 0.85); border: 0.16em solid #e7b94a; border-radius: 0.9em; }
+      #cq-splash *, #cq-splash *::before, #cq-splash *::after { box-sizing: border-box; }
+      #cq-splash p, #cq-splash h1 { margin: 0; }
+      #cq-splash .cq-stage { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: var(--sp-4); height: 100%; padding: max(var(--sp-4), env(safe-area-inset-top)) max(var(--sp-4), env(safe-area-inset-right)) calc(max(var(--sp-3), env(safe-area-inset-bottom)) + 2.6em) max(var(--sp-4), env(safe-area-inset-left)); }
+      #cq-splash .cq-top { display: flex; justify-content: center; max-width: 100%; }
+      #cq-splash .cq-s-banner { padding: 0.35em 1.6em; background: var(--grad-navy); border: var(--bw-ui) solid var(--gold-edge); border-radius: var(--r-md); box-shadow: 0 0 1.2em rgba(255, 200, 80, 0.35), 0 0.4em 0.9em rgba(0, 0, 0, 0.4), inset 0 0 0.8em rgba(120, 180, 255, 0.2); }
+      #cq-splash .cq-s-title { display: inline-block; white-space: nowrap; font-size: 3em; line-height: 1.1; font-weight: 900; background: var(--grad-gold); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0.08em 0.1em rgba(60, 30, 0, 0.7)); }
+      #cq-splash .cq-mid { container-type: size; width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; }
+      #cq-splash .cq-scene { position: relative; width: min(100cqw, 200cqh); aspect-ratio: 2 / 1; border: var(--bw-ui) solid var(--ink); border-radius: var(--r-lg); background: var(--scene-sky); box-shadow: 0 0.3em 0.7em rgba(0, 20, 60, 0.35); overflow: hidden; }
+      @media (max-aspect-ratio: 4/5) { #cq-splash .cq-scene { width: min(100cqw, 100cqh); aspect-ratio: 1 / 1; } }
+      #cq-splash .cq-bottom { display: grid; place-items: center; min-height: 4.4em; }
+      #cq-splash .cq-hud { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+      #cq-splash .cq-bar { width: min(30em, 86vw); height: 1.3em; padding: 0.18em; overflow: hidden; background: var(--track); border: var(--bw-track) solid var(--track-edge); border-radius: 999px; }
+      #cq-splash .cq-fill { width: 100%; height: 100%; border-radius: 999px; background: var(--grad-bar); transform: translateX(-100%); }
+      #cq-splash .cq-label { text-align: center; white-space: nowrap; font-size: 1.35em; line-height: 1.25; font-weight: 900; font-variant-numeric: tabular-nums; text-shadow: 0 0 0.12em rgba(10, 22, 56, 0.95), 0 0 0.3em rgba(10, 22, 56, 0.75), 0 0.08em 0.15em rgba(0, 10, 40, 0.6); }
+      #cq-splash .cq-s-num { display: inline-block; min-width: 3ch; text-align: right; }
+      #cq-splash .cq-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+      #cq-splash .cq-s-error { display: none; position: absolute; inset: 0; place-items: center; background: rgba(10, 14, 40, 0.55); }
+      #cq-splash .cq-s-card { display: flex; flex-direction: column; align-items: center; gap: 0.8em; padding: 1.2em 1.6em; max-width: min(26em, 90vw); text-align: center; background: rgba(14, 26, 58, 0.9); border: var(--bw-ui) solid var(--gold-edge); border-radius: var(--r-md); }
       .cq-s-error-title { font-size: 1.6em; font-weight: 900; }
       .cq-s-error-detail { font-size: 1.2em; }
-      #cq-splash-retry { font: inherit; font-size: 1.3em; font-weight: 900; color: #3a2200; padding: 0.45em 1.4em; cursor: pointer; background: linear-gradient(180deg, #fff0a8 0%, #ffc83d 55%, #f0961c 100%); border: 0.14em solid #1a2c57; border-radius: 0.8em; }
-      #cq-splash-retry:focus-visible { outline: 0.2em solid #8fd6ff; outline-offset: 0.15em; }
-      #cq-splash[data-state='error'] .cq-s-error { display: flex; }
-      #cq-splash[data-state='error'] .cq-s-robot, #cq-splash[data-state='error'] .cq-s-bar, #cq-splash[data-state='error'] .cq-s-text { display: none; }
-      @keyframes cq-s-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-0.45em) rotate(2deg); } }
-      @keyframes cq-s-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(290%); } }
-      @media (prefers-reduced-motion: reduce) {
-        .cq-s-robot, .cq-s-fill { animation: none; }
-        .cq-s-fill { width: 50%; }
-      }
+      #cq-splash-retry { font: inherit; font-size: 1.3em; font-weight: 900; color: #3a2200; padding: 0.45em 1.4em; cursor: pointer; background: var(--grad-gold); border: 0.14em solid #1a2c57; border-radius: 0.8em; }
+      #cq-splash-retry:focus-visible { outline: 0.2em solid var(--focus); outline-offset: 0.15em; }
+      #cq-splash[data-state='error'] .cq-s-error { display: grid; }
+      @media (prefers-reduced-motion: reduce) { #cq-splash * { animation: none; transition: none; } }
     </style>
   </head>
   <body>
     <div id="root"></div>
     <div id="cq-splash" data-state="boot">
-      <div class="cq-s-box">
-        <div class="cq-s-banner"><span class="cq-s-title">Cyber Quest</span></div>
-        <img class="cq-s-robot" src="/assets/icons/robot.png" alt="" draggable="false" />
-        <div class="cq-s-bar" aria-hidden="true"><div class="cq-s-fill"></div></div>
-        <p class="cq-s-text" role="status" aria-live="polite">Зареждане…</p>
-        <div class="cq-s-error">
+      <div class="cq-stage">
+        <header class="cq-top"><div class="cq-s-banner"><h1 class="cq-s-title">Cyber Quest</h1></div></header>
+        <div class="cq-mid" aria-hidden="true"><div class="cq-scene"></div></div>
+        <footer class="cq-bottom">
+          <div class="cq-hud">
+            <div class="cq-bar" aria-hidden="true"><div class="cq-fill"></div></div>
+            <p class="cq-label" aria-hidden="true">Зареждане… <span class="cq-s-num">0</span>%</p>
+          </div>
+        </footer>
+      </div>
+      <p class="cq-vh" role="status" aria-live="polite">Зареждане</p>
+      <div class="cq-s-error">
+        <div class="cq-s-card">
           <p class="cq-s-error-title" role="alert">Опа! Играта не се зареди.</p>
           <p class="cq-s-error-detail" id="cq-splash-detail">Провери връзката с интернет и опитай отново.</p>
           <button type="button" id="cq-splash-retry">Опитай отново</button>

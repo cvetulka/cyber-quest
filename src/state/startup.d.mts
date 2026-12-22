@@ -1,26 +1,28 @@
 export const STALL_MS: 20000
-export const REWARD_MS: 2200
-export const FADE_MS: 300
+export const FADE_MS: 400
 export const STRINGS: {
   loading: 'Зареждане…'
+  status: 'Зареждане'
   ready: 'Играта е готова'
-  rewardTitle: 'Награда: Worca'
   credit: 'Създадено с Worca'
+  creditUrl: 'www.worca.dev'
+  creditHref: 'https://worca.dev/'
   errorTitle: string
   errorFailed: string
   errorStalled: string
   retry: 'Опитай отново'
 }
-export type Phase = 'loading' | 'reward' | 'hidden' | 'error'
+export type Phase = 'run' | 'finale' | 'credit' | 'hold' | 'fade' | 'hidden' | 'loading' | 'error'
 export type FailKind = 'failed' | 'stalled'
 export interface StartupState {
   phase: Phase
   /** last value of (!started || pending > 0) */
   isLoading: boolean
-  rewardPlayed: boolean
+  /** the intro has played once in this page load */
+  introPlayed: boolean
   /** ms timestamp of the last progress change / session start */
   lastProgressAt: number
-  rewardEndsAt: number | null
+  fadeEndsAt: number | null
   fail: FailKind | null
 }
 export type StartupEvent =
@@ -28,16 +30,17 @@ export type StartupEvent =
   | { type: 'progress'; now: number }
   | { type: 'tick'; now: number }
   | { type: 'fail'; kind: FailKind; now: number }
+  | { type: 'script'; phase: 'finale' | 'credit' | 'end'; now: number }
 export function initialStartup(now: number): StartupState
 export function startupReducer(s: StartupState, e: StartupEvent): StartupState
 export function nextDeadline(s: StartupState): number | null
-export function rewardPlan(reducedMotion: boolean): { totalMs: number; burst: boolean; bob: boolean }
 export function statusText(s: StartupState): string
 export function isStartupCovering(s: StartupState): boolean
-export function shouldSwallowKey(
+export type KeyAction = 'pass' | 'stop' | 'swallow'
+export function keyAction(
   s: StartupState,
-  k: { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean },
-): boolean
+  k: { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean; inLoader: boolean },
+): KeyAction
 export interface ProgressSnap {
   loaded: number
   total: number
