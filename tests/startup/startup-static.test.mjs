@@ -194,3 +194,19 @@ test('splash: a timeout hands over, a real failure stays; overlay key guard is c
   assert.match(overlay, /e\.stopPropagation\(\)/)
   assert.doesNotMatch(overlay, /stopImmediatePropagation/)
 })
+
+test('overlay forwards visibility to the reducer and rounds the deadline up', () => {
+  assert.match(overlay, /type: 'visibility', hidden: document\.hidden/)
+  assert.match(overlay, /Math\.ceil\(/)
+})
+
+test('credit hold duration lives only in startup', () => {
+  assert.match(read('src/state/startup.mjs'), /CREDIT_HOLD_MS = 3000/)
+  for (const [p, s] of srcFiles) {
+    const path = String(p)
+    if (/startup\.(mjs|d\.mts)$/.test(path)) continue
+    assert.doesNotMatch(s, /CREDIT_HOLD_MS/, path)
+  }
+  // the overlay and the loader never re-derive the hold as a literal (other 3000s in src/ are unrelated)
+  for (const s of [overlay, loaderAll, read('src/state/introClock.mjs')]) assert.doesNotMatch(s, /\b3_?000\b/)
+})

@@ -1,5 +1,6 @@
 export const STALL_MS: 20000
 export const FADE_MS: 400
+export const CREDIT_HOLD_MS: 3000
 export const STRINGS: {
   loading: 'Зареждане…'
   status: 'Зареждане'
@@ -24,11 +25,16 @@ export interface StartupState {
   lastProgressAt: number
   fadeEndsAt: number | null
   fail: FailKind | null
+  /** ms of the credit hold still to count, as of holdSince; null before script end; 0 = hold count complete */
+  holdLeftMs: number | null
+  /** timestamp the hold count last (re)started; null while paused (tab hidden) or not counting */
+  holdSince: number | null
 }
 export type StartupEvent =
   | { type: 'loading'; loading: boolean; now: number }
   | { type: 'progress'; now: number }
   | { type: 'tick'; now: number }
+  | { type: 'visibility'; hidden: boolean; now: number }
   | { type: 'fail'; kind: FailKind; now: number }
   | { type: 'script'; phase: 'finale' | 'credit' | 'end'; now: number }
 export function initialStartup(now: number): StartupState

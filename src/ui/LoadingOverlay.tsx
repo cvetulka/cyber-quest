@@ -81,6 +81,7 @@ export default function LoadingOverlay() {
   // a frozen or backgrounded tab must not count its sleep as a stall
   useEffect(() => {
     const onVisible = () => {
+      dispatch({ type: 'visibility', hidden: document.hidden, now: performance.now() })
       if (document.visibilityState === 'visible') dispatch({ type: 'progress', now: performance.now() })
     }
     document.addEventListener('visibilitychange', onVisible)
@@ -91,7 +92,7 @@ export default function LoadingOverlay() {
   useEffect(() => {
     const deadline = nextDeadline(state)
     if (deadline === null) return
-    const t = setTimeout(() => dispatch({ type: 'tick', now: performance.now() }), Math.max(0, deadline - performance.now()))
+    const t = setTimeout(() => dispatch({ type: 'tick', now: performance.now() }), Math.max(0, Math.ceil(deadline - performance.now())))
     return () => clearTimeout(t)
   }, [state])
 
