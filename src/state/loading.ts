@@ -9,9 +9,13 @@ import { create } from 'zustand'
 interface LoadingState {
   pending: number
   started: boolean
+  /** set once the Canvas subtree threw (rejected chunk/texture/model, renderer init failure) */
+  failed: null | 'failed'
 }
 
-export const useLoading = create<LoadingState>()(() => ({ pending: 0, started: false }))
+export const useLoading = create<LoadingState>()(() => ({ pending: 0, started: false, failed: null }))
+
+export const loadingFailed = () => useLoading.setState({ failed: 'failed' })
 
 export const loadingStart = () => useLoading.setState((s) => ({ pending: s.pending + 1, started: true }))
 export const loadingEnd = () => useLoading.setState((s) => ({ pending: Math.max(0, s.pending - 1) }))
