@@ -8,6 +8,7 @@ import VictoryCelebration from './VictoryCelebration'
 import { icon } from './missions/shared'
 import { SettingsModal, ConfirmResetModal } from './Modals'
 import { HeroModal } from './HeroPicker'
+import { AboutModal } from './About'
 import { useCompact, useNarrow } from './media'
 import { GAME_COMPLETE_SUB, MISSION_CARDS, SCENE_TITLES } from './hudText'
 import { useG } from '../state/profile'
@@ -343,6 +344,7 @@ export default function Hud() {
       {modal === 'settings' && <SettingsModal />}
       {modal === 'confirmReset' && <ConfirmResetModal />}
       {modal === 'hero' && <HeroModal />}
+      {modal === 'about' && <AboutModal />}
       <RotateHint />
       <FadeOverlay />
     </div>
